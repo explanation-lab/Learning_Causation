@@ -1,31 +1,35 @@
 # Project status
 
-Update this file as work changes so another member can resume it. The README describes the science; this file describes the current operational state.
+- Last updated: October 12, 2026.
+- Current stage: literature review and study design.
+- Project Lead: Mini Ma.
+- Project Backup: Karen Fang.
+- Member: Kyle Messenger.
+- Faculty oversight: David Rose.
+- Active study/experiment: none; the asynchronous Lookit study is planned.
 
-- Last updated: set when the project begins.
-- Current stage: not yet specified.
-- Active study/experiment: none specified.
-- Project Lead: unassigned; awaiting confirmed assignment.
-- Project Backup: unassigned; awaiting confirmed assignment.
+## Current work and next steps
 
-## Current, old and future work
+Start with the README and the two papers David sent on September 27: Naigles (1990) and Arunachalam & Dennis (2019; online 2018). Mini confirmed on October 1 that she would lead. Compare the papers’ learning and test procedures and identify adaptations for asynchronous Lookit. Mini coordinates next steps with Karen and Kyle; specific assignments and dates are to be agreed.
 
-- Current: describe actual active work and its paths.
-- Old/archive: identify superseded work and why it is retained. Do not delete useful history or break live paths.
-- Future: label planned work clearly; do not present it as implemented.
+The Incubator/absence project continues alongside this separate causal-verb learning project. No experiment, data, analysis or result is included in this new repository. `main` contains the starting structure and scientific overview. No superseded versions exist here.
 
-## Current tasks and blockers
+## Open decisions
 
-No tasks or owners have been assigned by the template. Record agreed next actions, owners and deadlines, plus decisions or missing inputs that block progress.
+- Target age range and feasibility of the response measure online.
+- Linguistic evidence alone versus concurrent event exposure; how to vary causal-process diversity.
+- Which direct, indirect, and absence generalizations to test first.
+- First concrete design and deliverable, with timeline agreed by the team.
 
-## Next milestone
+## Resources and resume points
 
-Not yet agreed. Define an observable outcome and date when known.
+- [Lab Dashboard](https://explanation-lab-dashboard.web.app/#project/LEARNING-CAUSATION-E5JE/overview)
+- [Study Console](https://explanation-lab-studies.web.app/?view=projects&project=LEARNING-CAUSATION-E5JE)
+- [Slack](https://explanationlab.slack.com/archives/C0C8H07JLD9)
+- [Google Drive](https://drive.google.com/drive/folders/1EdGCfosSW9F-GhAcuPR4xna9-XBnqTdM)
+
+Read the README first. Use the dashboard for agreed tasks, decisions and open questions; use Drive for shared reading/design notes and GitHub for code/materials as they exist. No executable experiment or analysis command is available yet. GitHub access invitations and Drive sharing are being finalized; links alone do not grant permissions.
 
 ## Latest Friday checkpoint
 
-Not recorded. Confirm that appropriate version-controlled work is committed and pushed, including unfinished work on an appropriate branch. No important version-controlled work should exist only on a laptop. Keep the README accurate, update this status file, and make current versus old/future work understandable. Any valid scientific repository structure is acceptable; exact template folder names are not a checkpoint requirement.
-
-## Resume / handoff
-
-Record the working branch/commit, entry points, verified commands, current outputs, unresolved decisions and the next action. Link only to resources that actually exist and are appropriate to share.
+Not yet recorded by the team. Initial repository documentation is committed on `main`; this is not a submitted weekly checkpoint or acknowledgement on anyone’s behalf.
