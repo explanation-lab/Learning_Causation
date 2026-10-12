@@ -19,7 +19,7 @@ Mini Ma — Project Lead. Karen Fang — Project Backup. Kyle Messenger — Memb
 - [Lab Dashboard](https://explanation-lab-dashboard.web.app/#project/LEARNING-CAUSATION-E5JE/overview)
 - [Study Console](https://explanation-lab-studies.web.app/?view=projects&project=LEARNING-CAUSATION-E5JE)
 - [Slack: #proj-learning-causation](https://explanationlab.slack.com/archives/C0C8H07JLD9)
-- [Google Drive: Learning Causation](https://drive.google.com/drive/folders/1EdGCfosSW9F-GhAcuPR4xna9-XBnqTdM)
+- [Google Drive: Learning Causation](https://drive.google.com/drive/folders/1GfpDlfil-SnwbqEd_iUM4WOv6hJxlYQS)
 
 ## Studies and repository structure
 
