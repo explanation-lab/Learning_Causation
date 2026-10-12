@@ -26,9 +26,9 @@ The Incubator/absence project continues alongside this separate causal-verb lear
 - [Lab Dashboard](https://explanation-lab-dashboard.web.app/#project/LEARNING-CAUSATION-E5JE/overview)
 - [Study Console](https://explanation-lab-studies.web.app/?view=projects&project=LEARNING-CAUSATION-E5JE)
 - [Slack](https://explanationlab.slack.com/archives/C0C8H07JLD9)
-- [Google Drive](https://drive.google.com/drive/folders/1EdGCfosSW9F-GhAcuPR4xna9-XBnqTdM)
+- [Google Drive](https://drive.google.com/drive/folders/1GfpDlfil-SnwbqEd_iUM4WOv6hJxlYQS)
 
-Read the README first. Use the dashboard for agreed tasks, decisions and open questions; use Drive for shared reading/design notes and GitHub for code/materials as they exist. No executable experiment or analysis command is available yet. GitHub access invitations and Drive sharing are being finalized; links alone do not grant permissions.
+Read the README first. Use the dashboard for agreed tasks, decisions and open questions; use Drive for shared reading/design notes and GitHub for code/materials as they exist. No executable experiment or analysis command is available yet. MiniMZY, karenyf4 and kam545 have repository write access. Mini, Karen and Kyle are members of the private Slack channel and have Editor access to the Learning Causation folder owned by cornell.explanation.lab@gmail.com.
 
 ## Latest Friday checkpoint
 
