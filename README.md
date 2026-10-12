@@ -1,40 +1,28 @@
-# Research project title
+# Learning_Causation
 
-Replace this title and describe the research question, motivation and scientific contribution. This is a flexible starting point for new Explanation Lab projects; change the structure when the science requires it. Existing projects do not need to adopt these folder names.
+How do children learn which causal relationships different expressions can describe? This project investigates learning of the semantic ranges of causal expressions: broad periphrastic causatives such as “caused to break,” and lexical causatives that encode more or less information about the causal process.
 
-## Studies and experiments
+The planned direction is an asynchronous Lookit study. Candidate approaches include hearing novel verbs before seeing their referents, or varying whether a verb labels one specific direct causal process or several processes with the same result. Generalization could be tested across new direct causes, indirect chains, and eventually absences. These are possibilities for the team to develop; the first design remains open.
 
-No experiments, data or results are supplied by this template. Describe each actual study, its design and the corresponding source/materials once they exist. Separate current studies from planned work and older versions. Use experiment-by-experiment subdirectories where useful.
+## Starting literature
 
-## Repository structure
+- Naigles (1990), *Children use syntax to learn verb meanings*. Transitive versus intransitive frames guide toddlers’ interpretations of novel verbs. DOI: 10.1017/S0305000900013817.
+- Arunachalam & Dennis (2019; online 2018), *Semantic detail in the developing verb lexicon: An extension of Naigles and Kako (1993)*. Contrast simultaneous event exposure with dialogue before the event, and examine what semantic information toddlers represent. DOI: 10.1111/desc.12697.
+- [Cause and burn](https://davdrose.github.io/assets/pdf/Cause%20and%20burn.pdf), [developmental causal-verb work](https://davdrose.github.io/assets/pdf/cause_burn_dev.pdf), and [thick/thin causative work](https://davdrose.github.io/assets/pdf/burning_facts.pdf), shared by David with the team.
 
-```text
-README.md              Durable scientific description and reproducibility entry points
-PROJECT_STATUS.md      Current operational state and continuity
-code/
-  R/                   R analysis and figure generation
-  experiments/         Experiment implementations and materials
-data/                 De-identified analysis data
-docs/                 Browser-renderable experiments or generated web output
-figures/              Plots, diagrams, experimental screenshots and paper figures
-```
+## Team
 
-`data/`, `docs/` and `figures/` are repository-root folders. Add Python or manuscript folders only when the project actually uses them. Keep `docs/` for browser-renderable output, not general notes. Explain any project-specific organization here.
+Mini Ma — Project Lead. Karen Fang — Project Backup. Kyle Messenger — Member. David Rose — faculty oversight. These are coordination roles; authorship remains to be agreed. The same team also continues the Incubator/absence project.
 
-## Running experiments and reproducing analyses
+## Project resources
 
-Add commands, software/package versions, inputs and expected outputs for the implementations that actually exist. Distinguish processing raw data from reproducing analyses on an already processed dataset. Record known reproduction limits rather than inventing missing steps.
+- [Lab Dashboard](https://explanation-lab-dashboard.web.app/#project/LEARNING-CAUSATION-E5JE/overview)
+- [Study Console](https://explanation-lab-studies.web.app/?view=projects&project=LEARNING-CAUSATION-E5JE)
+- [Slack: #proj-learning-causation](https://explanationlab.slack.com/archives/C0C8H07JLD9)
+- [Google Drive: Learning Causation](https://drive.google.com/drive/folders/1EdGCfosSW9F-GhAcuPR4xna9-XBnqTdM)
 
-## Scientific resources
+## Studies and repository structure
 
-Add verified preregistration, OSF, rendered experiment and rendered R-analysis links when available. There are no configured scientific resources in this template. A draft is not a preregistration; planned work is not a completed result.
+Current phase: literature review and study design. No experiment, data, analysis, or result has been supplied for this new project. The repository starts from the lab research-project template: `code/R/`, `code/experiments/`, `data/`, `docs/`, and `figures/`. Keep `docs/` for browser-renderable output. Add reproducibility commands when an implementation exists.
 
-## Contributors
-
-Record confirmed contributions and authorship as appropriate. Add a CRediT statement when useful for a mature or publication repository; no roles or authorship are assigned by this template.
-
-## Data and access
-
-Commit only appropriately de-identified analysis data. Never commit participant-identifiable data, identifiable raw CHS exports, login/session information, payment or gift-card codes, credentials, tokens or private keys. Keep approved restricted source data outside GitHub. Review files and history before copying a repository or making it public.
-
-Use [PROJECT_STATUS.md](PROJECT_STATUS.md) for active tasks, ownership, blockers and handoffs. Keep this README focused on durable scientific documentation.
+Use [PROJECT_STATUS.md](PROJECT_STATUS.md) for current ownership, open decisions, and handoff. Store appropriately de-identified analysis data only; keep identifiable participant files and credentials outside GitHub.
