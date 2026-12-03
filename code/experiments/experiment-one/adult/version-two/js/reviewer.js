@@ -20,16 +20,17 @@ export function openReviewer({seed,makePlan,show,begin}){
   const panel=document.createElement('aside');
   panel.id='review-panel';
   panel.setAttribute('aria-label','Reviewer navigation');
-  panel.innerHTML=`<header><strong>Adult pilot reviewer</strong><button id="review-fs" type="button">Full screen</button><button id="review-toggle" type="button" aria-expanded="true" aria-controls="review-tools">Hide controls</button></header>
+  panel.innerHTML=`<header><strong>Adult pilot reviewer</strong>
+      <div id="review-playback" hidden><button type="button" id="review-play">Pause</button><input id="review-time" type="range" min="0" max="1" step=".04" value="0" aria-label="Movie position"><output id="review-clock" for="review-time">0:00</output></div>
+      <div class="review-view-controls"><button id="review-fs" type="button">Full screen</button><button id="review-toggle" type="button" aria-expanded="true" aria-controls="review-tools review-playback">Hide controls</button></div></header>
     <div id="review-tools">
       <label>Case<select id="review-case"></select></label>
       <label>Version<select id="review-version"></select></label>
       <label>Screen<select id="review-screen"></select></label>
-      <div id="review-playback" hidden><button type="button" id="review-play">Pause</button><input id="review-time" type="range" min="0" max="1" step=".04" value="0" aria-label="Movie position"><output id="review-clock" for="review-time">0:00</output></div>
       <div class="review-actions"><button type="button" id="previous">Previous</button><button type="button" id="replay">Replay</button><button type="button" id="forward">Next</button></div>
     </div>`;
   document.body.classList.add('reviewing');
-  document.body.append(panel);
+  document.body.prepend(panel);
   const get=id=>panel.querySelector('#'+id);
   const area=get('review-case'), version=get('review-version'), screen=get('review-screen');
   const controls=get('review-tools'),toggle=get('review-toggle'),seek=get('review-time'),play=get('review-play');
