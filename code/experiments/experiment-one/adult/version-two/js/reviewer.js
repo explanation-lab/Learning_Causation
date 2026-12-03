@@ -9,6 +9,7 @@ function group(screen){
   return screen.scenario || (['consent','instructions'].includes(screen.phase)?'start':'end');
 }
 function label(s){
+  if(s.phase==='story_intro')return 'Start story · after training';
   if(s.phase==='training')return 'Training · '+(s.first_causative==='lexical'?'lexical':'caused to')+' first';
   if(s.phase==='test_story')return upper(s.event_type)+' · story';
   if(s.phase==='test_question')return upper(s.event_type)+' · '+s.prompt_text;

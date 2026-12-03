@@ -3,7 +3,7 @@ import hashlib
 from PIL import Image
 
 def john(d,kind):
-    from build_media import ROOT,SOURCE,Deck,nodes,set_caption
+    from build_media import ROOT,SOURCE,Deck,nodes
     archive=Deck(next((SOURCE/'breaking/Dec 1').glob('*indirect*')))
     plain,lean='47f59595','3ceb6c2f'
     for key in (plain,lean):
@@ -35,27 +35,10 @@ def john(d,kind):
             d.files[name]=data
             d.media[key]=name
             props[f.stem]=key
-        lines={2:'Look at the stick.',3:'The stick is whole.',4:'John holds the stick in his hands.',
-               5:'Let’s see what happens.',7:'John bends the stick with his hands.',8:'Look! The stick broke!',
-               9:'John broke the stick!',10:'John caused the stick to break!'}
-        for i in (11,12,13):
-            lines[i]=lines[7]
-        for i,text in lines.items():
+        for i in (2,5,11,12,13,7,8,9,10):
             d.clear_pictures(i)
-            set_caption(d.slides[i],text)
             prop(i,poses.get(i,'grip'),(330,45,568*399/702,399))
         return
-    captions={
-        'indirect':{2:'Look at the stick.',3:'Look at the toy truck.',4:'Let’s see what happens.',
-            5:'John pushes the toy truck toward the stick.',6:'The toy truck rolls toward the stick.',
-            10:'The toy truck hits the stick.',11:'The stick breaks!',12:'Look at the stick now.'},
-        'omission':{2:'Look at the stick.',3:'Look at the toy truck.',4:'Let’s see what happens.',
-            5:'The toy truck rolls toward the stick.',6:'John notices the toy truck rolling toward the stick.',
-            9:'He does not stop the toy truck.',15:'The toy truck hits the stick.',16:'The stick breaks!',17:'Look at the stick now.'},
-        'uninvolved':{3:'Look at the stick.',4:'Look at the toy truck.',5:'Let’s see what happens.',6:'John is reading a book.',
-            7:'He does not notice the toy truck.',8:'The toy truck rolls toward the stick.',11:'The toy truck hits the stick.',
-            12:'The stick breaks!',13:'John is still reading.',14:'Look at the stick now.'}
-    }[kind]
     truck_x={'indirect':[None,237,237,237,275,333,395,457,536,536,536],
              'omission':[None,272,272,272,293,319,346,374,401,428,455,482,509,536,536,536],
              'uninvolved':[None,336,336,336,336,336,382,435,536,536,536,536]}[kind]
@@ -63,7 +46,6 @@ def john(d,kind):
     impact={'indirect':10,'omission':15,'uninvolved':11}[kind]
     for i in range(start,max(d.slides)+1):
         d.clear_pictures(i)
-        set_caption(d.slides[i],captions[max(n for n in captions if n<=i)])
         # Soles, tires and the log meet at y=458 after allowing for each
         # picture's transparent margins. Keep that baseline throughout the roll.
         if i<=impact:

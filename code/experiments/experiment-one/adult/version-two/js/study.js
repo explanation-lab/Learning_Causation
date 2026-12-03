@@ -3,6 +3,12 @@ import {version,cells,design} from './design.js';
 import {consent,demographics,DEMOGRAPHIC_FIELDS} from './forms.js';
 import {openReviewer,reviewParams} from './reviewer.js';
 const root=document.querySelector('#study');
+const progress=document.createElement('div');
+progress.id='study-progress';
+progress.hidden=true;
+progress.innerHTML='<label for="overall-progress">Study progress</label><progress id="overall-progress" value="0" max="1"></progress><span aria-hidden="true"></span>';
+root.before(progress);
+document.body.classList.add('study-layout');
 const params=reviewParams();
 const review=!params.has('study')&&(document.body.hasAttribute('data-reviewer')||params.get('researcher')==='1');
 const reviewBlock=review && params.get('block')==='popping';
@@ -13,6 +19,13 @@ const button=(label,id,style='btn')=>`<button type="button" class="${style}" id=
 const skip=label=>button(label,'skip','linkbtn');
 const find=(el,sel)=>el.querySelector(sel);
 let lab, js, plan, seed, active=0, session, storageKey, prior, declined=false;
+function showProgress(completed){
+  const total=plan.screens.length-(plan.screens.at(-1).phase==='debrief'?1:0);
+  const bar=progress.querySelector('progress');
+  bar.max=total;bar.value=completed??total;
+  progress.querySelector('span').textContent=Math.round(100*bar.position)+'%';
+  progress.hidden=false;
+}
 function download(){
   const url=URL.createObjectURL(new Blob([js.data.get().csv()],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='causation-adult-v2-'+session+'.csv';
@@ -23,7 +36,8 @@ function checkpoint(next,receipt=null){
   try {sessionStorage.setItem(storageKey,JSON.stringify({version,session,seed,next,rows:js.data.get().values(),receipt}));}catch{}
 }
 function showEnd(){
-  if(declined){root.innerHTML=page('<h1>Thank you</h1><p>You may now close this window.</p>');return;}
+  if(declined){progress.hidden=true;root.innerHTML=page('<h1>Thank you</h1><p>You may now close this window.</p>');return;}
+  showProgress();
   root.innerHTML=page('<h1>Thank you for taking part</h1><p>We are studying how English speakers use different ways of describing the same event. For example, do people give the same answer to “Which one toppled the tower?” and “Which one caused the tower to topple?”</p>'+
     '<p>In the examples, each person acted directly on an object. In the later stories, the person set something in motion, watched an event happen without intervening, or was busy doing something else. We will compare choices across these situations. This helps us design a study about how children learn causal verbs.</p>'+
     '<p>If you have questions about the study, please contact the Explanation Lab at <a href="mailto:sbn44@cornell.edu">sbn44@cornell.edu</a>.</p>'+
@@ -54,6 +68,7 @@ class StudyScreen {
   constructor(engine){this.engine=engine;}
   trial(el,t){
     const {screen:s,index}=t;active=index;
+    showProgress(index);
     let finished=false,timer,localMovie;const t0=performance.now();
     this.leave=()=>{
       finished=true;clearTimeout(timer);el.querySelector('video')?.pause();
@@ -71,6 +86,9 @@ class StudyScreen {
     } else if(s.phase==='instructions'){
       el.innerHTML=page('<h1>Picture stories</h1><p>You will meet four characters. For each character, watch one example and read the sentences on screen. Then watch three more stories about that character.</p><p>After each of those three stories, answer two questions. For each question, choose the person or the object you think it asks about.</p><p>You can skip any story or question.</p><div class="actions">'+button('Start','next')+'</div>');
       find(el,'#next').onclick=()=>{if(!review){try{document.documentElement.requestFullscreen?.().catch(()=>{});}catch{}}finish();};
+    } else if(s.phase==='story_intro'){
+      el.innerHTML='<section class="story-intro"><p>Next, you’ll watch three short stories. After each story, you’ll answer two questions.</p>'+button('Start story','start-story')+'</section>';
+      find(el,'#start-story').onclick=()=>finish();
     } else if(s.media){
       el.innerHTML='<section class="stage" aria-label="'+(s.phase==='training'?'Example':'Story')+'"><div class="frame movie"><video muted playsinline preload="auto" aria-label="Captioned picture story"></video></div><div class="media-message" role="status"></div>'+skip('Skip this story')+'</section>';
       const video=find(el,'video'),msg=find(el,'.media-message');

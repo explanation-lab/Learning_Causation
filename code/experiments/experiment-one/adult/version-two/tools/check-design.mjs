@@ -15,18 +15,22 @@ for(const id of ids)for(const side of ['left','right']){
 for(const cell of Object.keys(cells))for(let seed=0;seed<32;seed++){
   const p=design(seed,cell),training=p.screens.filter(s=>s.phase==='training');
   assert.deepEqual(p,design(seed,cell));
-  assert.deepEqual(p.screens.filter((s,i)=>i>=2&&(i-2)%10===0&&i<42),training);
+  assert.deepEqual(p.screens.filter((s,i)=>i>=2&&(i-2)%11===0&&i<46),training);
   assert.deepEqual(new Set(training.map(s=>s.scenario)),new Set(ids));
   assert.equal(training.filter(s=>s.first_causative==='lexical').length,2);
+  assert.equal(p.screens.filter(s=>s.phase==='story_intro').length,4);
   for(const s of training){
+    const pause=p.screens[p.screens.indexOf(s)+1];
+    assert.equal(pause.phase,'story_intro');
+    assert.equal(pause.scenario,s.scenario);
     const lines=s.sentences.split('|');
     assert.equal(lines[0],sentences(cases[s.scenario]).inchoative);
     assert.equal(lines[1],sentences(cases[s.scenario])[s.first_causative]);
   }
   assert.deepEqual(new Set(p.events.map(e=>e.id+'_'+e.kind)),new Set(ids.flatMap(id=>kinds.map(k=>id+'_'+k))));
-  assert.equal(p.screens.length,43);
+  assert.equal(p.screens.length,47);
   for(const [i,event] of p.events.entries()){
-    const block=Math.floor(i/3), start=3+block*10+(i%3)*3;
+    const block=Math.floor(i/3), start=4+block*11+(i%3)*3;
     const [story,a,b]=p.screens.slice(start,start+3);
     assert.equal(event.id,p.training[block]);
     assert.equal(story.within_block_position,i%3+1);

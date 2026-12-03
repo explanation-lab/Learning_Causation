@@ -9,14 +9,14 @@ import itertools
 import os
 import posixpath
 import re
-import shutil
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
 from lxml import etree as ET
 from PIL import Image
-from original_frames import english, refs, participant_frame, clear_training_ball
+from story_scripts import ARTWORK, captions
+from original_frames import refs, participant_frame, clear_training_ball
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parents[1] / 'slides'
@@ -117,11 +117,15 @@ class Deck:
             pres=ET.fromstring(self.files['ppt/presentation.xml'])
             links=ET.fromstring(self.files['ppt/_rels/presentation.xml.rels'])
             targets={r.get('Id'):r.get('Target') for r in links}
-            for entry in nodes(pres,'p:sldIdLst/p:sldId'):
+            order=nodes(pres,'p:sldIdLst')[0]
+            entries={}
+            for entry in nodes(order,'p:sldId'):
                 target=targets[entry.get('{'+NS['r']+'}id')]
                 index=int(re.search(r'slide(\d+)\.xml$',target)[1])
-                if index not in visible:
-                    entry.getparent().remove(entry)
+                entries[index]=entry
+                order.remove(entry)
+            for index in visible:
+                order.append(entries[index])
             self.files['ppt/presentation.xml']=ET.tostring(pres,encoding='UTF-8',xml_declaration=True)
         with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
             for name,data in self.files.items():
@@ -172,15 +176,10 @@ def rebecca(d,kind):
     if kind=='indirect':
         pencil_x={3:299,4:299,5:320,6:444,7:551,8:551,9:551}
         pencil_y={3:351,4:351,5:350,6:339}
-        set_caption(d.slides[5],'Rebecca rolls the pencil toward the balloon.')
         pieces='dd9c6676'
     else:
         pencil_x={3:419,4:419,5:419,6:435,7:452,8:469,9:492,10:520,11:551,12:551,13:551}
         pencil_y={}
-        for i in (6,7):
-            set_caption(d.slides[i],'Rebecca notices the pencil rolling toward the balloon.')
-        for i in (8,9,10):
-            set_caption(d.slides[i],'She does not stop the pencil.')
         pieces='228b5e33'
     for i,x in pencil_x.items():
         d.clear_pictures(i)
@@ -194,8 +193,6 @@ def rebecca(d,kind):
         d.add(i,person,(137 if kind=='indirect' and i==5 else 131,8,293,379))
 
 def ike(d):
-    for i,line in {9:'Look! The egg cracked!',10:'Ike cracked the egg!',11:'Ike caused the egg to crack!'}.items():
-        set_caption(d.slides[i],line)
     for i in range(27,39):
         x=[465,465,465,465,481,501,533,580,630,681,735,789][i-27]
         lift=round(20*(789-x)/(789-465))
@@ -205,22 +202,10 @@ def ike(d):
                 d.place(pic,x=x,y=227-lift)
             elif key=='f3801714':
                 d.place(pic,x=x-35,y=268-lift)
-        if i in (30,31,32):
-            set_caption(d.slides[i],'Ike notices the rolling pin moving toward the egg.')
-        elif 33<=i<=37:
-            set_caption(d.slides[i],'He does not stop the rolling pin.')
-    for i in (25,40,54):
-        set_caption(d.slides[i],'Look at the egg now.')
     for i in (13,14,27,28,42,43,44):
         d.remove_picture(i,'81531f9e')
 
 def nina(d):
-    lines={7:'Look! The tower toppled!',8:'Nina toppled the tower!',9:'Nina caused the tower to topple!',
-           23:'Nina notices the ball rolling toward the tower.',24:'She does not stop the ball.'}
-    lines.update({i:'The tower topples.' for i in (17,26,44)})
-    lines.update({i:'Look at the tower now.' for i in (18,27,45)})
-    for i,line in lines.items():
-        set_caption(d.slides[i],line)
     for i in range(4,10):
         pic, = nodes(d.slides[i],'//p:pic')
         source=d.media[d.key(i,pic)]
@@ -236,8 +221,7 @@ def nina(d):
         rel.set('Target',posixpath.relpath(name,'ppt/slides'))
 
 def durations(lines,end_hold):
-    # Same timing rule as the archived adult build. Use the original caption groups
-    # for an existing action so a wording change cannot retime its movement.
+    # Retain the team's cadence within a caption, with a hold for reading.
     out=[]
     for line,group in itertools.groupby(lines):
         count=sum(1 for _ in group)
@@ -261,6 +245,20 @@ def frame_count(movie):
     log=subprocess.check_output([os.getenv('FFMPEG','ffmpeg'),'-v','error','-nostats','-progress','pipe:1',
         '-i',str(movie),'-map','0:v:0','-c','copy','-f','null','-'],text=True)
     return int(re.findall(r'^frame=(\d+)$',log,re.MULTILINE)[-1])
+
+def apply_script(deck,case,kind):
+    sequence=[]
+    sources={}
+    for line,poses in zip(captions(case,kind),ARTWORK[case][kind],strict=True):
+        for source in poses if isinstance(poses,tuple) else (poses,):
+            slide=source
+            if source in sources:
+                slide=max(deck.slides)+1
+                deck.insert_before(source,(slide,))
+            set_caption(deck.slides[slide],line)
+            sequence.append(slide)
+            sources[slide]=source
+    return sequence,sources
 
 def encode(frames,seconds,output,folder,count):
     entries=[]
@@ -293,60 +291,43 @@ def build(case,work,kinds=None):
             from john_story import john
             john(d,deck_kind)
         if case=='falling':
-            seq={'training':list(range(1,10)), 'indirect':list(range(10,19)), 'omission':list(range(19,28)), 'uninvolved':list(range(37,46))}
+            archive_seq={'training':list(range(1,10)), 'indirect':list(range(10,19)), 'omission':list(range(19,28)), 'uninvolved':list(range(37,46))}
         elif case=='cracking':
-            seq={'training':list(range(2,12)), 'indirect':list(range(13,26)), 'omission':list(range(27,41)), 'uninvolved':list(range(42,55))}
+            archive_seq={'training':list(range(2,12)), 'indirect':list(range(13,26)), 'omission':list(range(27,41)), 'uninvolved':list(range(42,55))}
         else:
-            seq={deck_kind:source_visible}
-        archive_seq=seq.copy()
-        if case in ('falling','popping') and 'training' in seq:
-            object_intro=3 if case=='falling' else 4
-            seq['training']=[i for i in seq['training'] if i!=object_intro]
-        john_training=case=='breaking' and deck_kind=='training'
-        if john_training:
-            pos=source_visible.index(7)
-            seq['training']=source_visible[:pos]+[11,12,13]+source_visible[pos:]
-        if 'training' in seq:
-            seq['training']=[i for i in seq['training']
-                             if not re.fullmatch(r'The .+ is whole\.',caption(d.slides[i]))]
-        visible=list(itertools.chain.from_iterable(seq.values()))
+            archive_seq={deck_kind:source_visible}
+        scripts={kind:apply_script(d,case,kind) for kind in archive_seq}
+        visible=[i for order,_ in scripts.values() for i in order]
         path=SLIDES/(case+'.pptx') if deck_kind=='combined' else SLIDES/case/(deck_kind+'.pptx')
-        untouched=case=='popping' and deck_kind=='uninvolved'
-        if untouched:
-            path.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(file,path)
-        else:
-            d.save(path,visible)
+        d.save(path,visible)
         folder=work/case/deck_kind
         frames=render_archive(path,visible,folder)
-        for kind,nums in seq.items():
+        for kind,(nums,sources) in scripts.items():
             if kinds and kind not in kinds:
                 continue
             original=refs(case,kind,archive_seq[kind],old,ROOT.parent/'version-one/assets/video',durations)
-            if john_training:
+            if case=='breaking' and kind=='training':
                 for i in (11,12,13):
                     original[i]=original[7]
             if case=='popping' and kind=='training':
-                # Same shot before the pencil entered, paired with the transition caption band.
+                # Reuse the original view before the pencil entered.
                 clean,ref=original[3][0],original[5][0].copy()
                 scene=(0,0,ref.width,round(ref.height*.80))
                 ref.paste(clean.crop(scene),scene)
                 original[5]=(ref,original[5][1])
-            movie_frames={i:participant_frame(folder,case,kind,i,frames[i],original[i],caption(d.slides[i])) for i in nums}
+            movie_frames={i:participant_frame(folder,case,kind,sources[i],frames[i],
+                          original[sources[i]],caption(d.slides[i]),i) for i in nums}
             variants=['lexical','periphrastic'] if kind=='training' else [None]
             for first in variants:
                 order=nums[:-2]+nums[-2:][::-1] if first=='periphrastic' else nums
                 title=case+'_'+kind+('_'+first if first else '')+'.mp4'
                 output=VIDEO/title
-                if untouched and kind=='uninvolved':
-                    shutil.copyfile(ROOT.parent/'version-one/assets/video'/title,output)
-                    continue
-                timed_order=[i for i in order if i in old]
-                seconds=durations([english(old[i]) for i in timed_order],3 if first else 2.5)
-                if john_training:
-                    pos=timed_order.index(7)
-                    seconds[pos:pos+1]=[.40,.32,.32,seconds[pos]-1.04]
-                count=round(30*sum(seconds)) if first else frame_count(ROOT.parent/'version-one/assets/video'/title)
+                seconds=durations([caption(d.slides[i]) for i in order],3 if first else 2.5)
+                if case=='breaking' and kind=='training':
+                    # Keep John's grip-to-snap motion at its approved keyframe timings.
+                    pos=order.index(11)
+                    seconds[pos:pos+4]=[.40,.32,.32,1.08]
+                count=round(30*sum(seconds))
                 encode([movie_frames[i] for i in order],seconds,output,folder,count)
             print(case,kind,flush=True)
     if case=='breaking' and not kinds:

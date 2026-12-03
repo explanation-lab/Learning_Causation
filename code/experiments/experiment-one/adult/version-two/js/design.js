@@ -1,5 +1,5 @@
 import {cases,kinds,question,sentences} from './stories.js';
-export const version='learning-causation-adult-2.1.2';
+export const version='learning-causation-adult-2.2.0';
 const ids=Object.keys(cases);
 export const cells={};
 for(const [i,a] of ids.entries())for(const b of ids.slice(i+1))for(const side of ['left','right']){
@@ -33,6 +33,7 @@ export function design(seed,assigned){
     screens.push({phase:'training',scenario:id,training_position:index+1,first_causative:first,
       sentence_order:forms.join('|'),sentences:forms.map(k=>sentences(cases[id])[k]).join('|'),
       media:id+'_training_'+first+'.mp4'});
+    screens.push({phase:'story_intro',scenario:id,block_position:index+1});
     for(const [within,kind] of shuffle(kinds).entries()){
       events.push({id,kind});
       const base={scenario:id,event_type:kind,event_position:events.length,

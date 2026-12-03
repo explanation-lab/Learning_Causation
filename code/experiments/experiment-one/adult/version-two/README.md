@@ -6,7 +6,7 @@ To use the checkout, start `python3 -m http.server 8000 --bind 127.0.0.1` in the
 
 ## Procedure
 
-Participants choose “I agree” or “I do not agree”. After instructions, each adult receives four shuffled character blocks. Each block starts with its training example and continues immediately to the same character’s three test events in random order. The examples use English verbs. The first outcome caption is always inchoative, such as “Look! The balloon popped!” Both “Rebecca popped the balloon!” and “Rebecca caused the balloon to pop!” follow. The lexical form appears first in exactly two of the four examples for each adult.
+Participants choose “I agree” or “I do not agree”. After instructions, each adult receives four shuffled character blocks. After each training example, adults choose **Start story** to begin three test events about that character in random order. The progress bar shows the proportion of study screens completed across the full session. The examples use English verbs. The first outcome caption is always inchoative, such as “Look! The balloon popped!” Both “Rebecca popped the balloon!” and “Rebecca caused the balloon to pop!” follow. The lexical form appears first in exactly two of the four examples for each adult.
 
 | Case | Person | Moving object | Outcome |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Participants choose “I agree” or “I do not agree”. After instructions, e
 | Falling | Nina | Ball | A block tower topples |
 | Popping | Rebecca | Pencil | A balloon pops |
 
-The moving object first appears at test, when its caption names it. Each case has an indirect, omission and uninvolved event. Each event ends with both question forms in random order. The 24 questions use two buttons. The person stays on the same response side throughout a session. The participant may skip a video, question or the optional demographics. The lab consent and demographic items were adapted from the [Teleology adult pilot](https://github.com/explanation-lab/teleology/tree/codex/teleology-adult-pilot-40). The consent reflects this procedure and refers to the recruiting listing for compensation.
+The moving object first appears at test, when its caption names it. Each case has an indirect, omission and uninvolved event. Each indirect story describes a push, a roll and an impact. Each omission story describes the roll, the person noticing and not stopping the object, and the impact. Each uninvolved story names the person’s visible activity before the roll and returns to it after the outcome. Rebecca looks to the side, John reads, and Ike and Nina color. Each event ends with both question forms in random order. The 24 questions use two buttons. The person stays on the same response side throughout a session. The participant may skip a video, question or the optional demographics. The lab consent and demographic items were adapted from the [Teleology adult pilot](https://github.com/explanation-lab/teleology/tree/codex/teleology-adult-pilot-40). The consent reflects this procedure and refers to the recruiting listing for compensation.
 
 ## Slide and movie sources
 
@@ -29,12 +29,12 @@ The participant movies are checked in under [assets/video](assets/video). To rep
 
 ```sh
 node tools/check-design.mjs
-python3 tools/package_review.py ../../../../../docs/adult-pilot-review.zip
 python3 tools/build_media.py
+python3 tools/package_review.py ../../../../../docs/adult-pilot-review.zip
 python3 tools/build_media.py popping --work /tmp/popping-frame-review
 ```
 
-The media build uses Python with lxml and Pillow, LibreOffice, Poppler’s pdftoppm, and FFmpeg with libx264. Set `SOFFICE` or `FFMPEG` if needed. `CAPTION_FONT` can specify a bold sans-serif font. The deck edits are in [build_media.py](tools/build_media.py) and [john_story.py](tools/john_story.py). The movie builder reuses the archived stills and original caption bands on unaltered shots. Changes to the working decks should also be recorded in the build scripts before regenerating.
+The media build uses Python with lxml and Pillow, LibreOffice, Poppler’s pdftoppm, and FFmpeg with libx264. Set `SOFFICE` or `FFMPEG` if needed. `CAPTION_FONT` can specify a bold sans-serif font. The deck edits are in [build_media.py](tools/build_media.py) and [john_story.py](tools/john_story.py). The shared captions and their corresponding artwork are in [story_scripts.py](tools/story_scripts.py). The movie builder reuses the archived stills and original caption bands on unaltered shots. Changes to the working decks should also be recorded in the build scripts before regenerating.
 
 ## Assignment and data
 

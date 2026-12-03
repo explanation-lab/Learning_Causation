@@ -60,7 +60,7 @@ def font_at(size):
             except OSError: pass
     raise RuntimeError('Set CAPTION_FONT to the path of a bold sans-serif font.')
 
-def participant_frame(root,case,kind,i,rendered,reference,new_caption):
+def participant_frame(root,case,kind,i,rendered,reference,new_caption,slide_number):
     ref,old_caption=reference
     w,h=ref.size
     img=ref.copy() if original_art(case,kind,i) else Image.open(rendered).convert('RGB')
@@ -96,6 +96,6 @@ def participant_frame(root,case,kind,i,rendered,reference,new_caption):
         b=font.getbbox(new_caption)
         center=top+(bottom-top)/2
         draw.text(((w-font.getlength(new_caption))/2,center-(b[1]+b[3])/2),new_caption,font=font,fill=(9,9,9))
-    dest=root/f'participant-{i}.png'
+    dest=root/f'participant-{slide_number}.png'
     img.save(dest)
     return dest

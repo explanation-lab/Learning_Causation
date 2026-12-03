@@ -24,20 +24,49 @@ fieldset{margin:1.2em 0;padding:14px 18px;border:1px solid #bac5ce;border-radius
 
 /* The toolbar has its own row. Movies can use the full width and the
    height available beneath the controls, including when they wrap. */
-body.reviewing {
+body.study-layout {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
 }
-.reviewing #study {
+body.study-layout.reviewing { grid-template-rows: auto auto minmax(0, 1fr); }
+#study-progress {
+  width: min(calc(100% - 32px),1120px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  color: #31546d;
+  font: 600 13px/1.4 system-ui,sans-serif;
+}
+#overall-progress {
+  flex: 1;
+  min-width: 0;
+  height: 7px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e0eaf1;
+  color: #315f88;
+  appearance: none;
+}
+#overall-progress::-webkit-progress-bar { background: #e0eaf1; }
+#overall-progress::-webkit-progress-value { background: #315f88; }
+#overall-progress::-moz-progress-bar { background: #315f88; }
+#study-progress span { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.story-intro { min-height: 100cqh; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; }
+.story-intro p { max-width: 38ch; margin: 0; font-size: clamp(1.2rem,3vw,1.6rem); }
+.study-layout #study {
+  grid-row: -2 / -1;
   min-width: 0;
   min-height: 0;
   overflow: auto;
   container-type: size;
 }
-.reviewing .stage, .reviewing .consent-page { min-height: 100cqh; }
-.reviewing .movie { width: min(100%, 1120px, max(210px, calc((100cqh - 96px) * 1.7857))); }
-.reviewing .answers { width: min(100%, 920px, max(210px, calc((100cqh - 170px) * 1.7857))); }
+.study-layout .stage, .study-layout .consent-page { min-height: 100cqh; }
+.study-layout .movie { width: min(100%, 1120px, max(210px, calc((100cqh - 96px) * 1.7857))); }
+.study-layout .answers { width: min(100%, 920px, max(210px, calc((100cqh - 170px) * 1.7857))); }
 #review-panel {
   width: min(calc(100% - 24px), 1120px);
   margin: 8px auto 0;
@@ -96,7 +125,7 @@ body.reviewing {
   #review-panel button, #review-panel select { min-height: 44px; }
 }
 @media (max-height: 450px) {
-  .reviewing .stage { gap: 2px; }
-  .reviewing .movie { width: min(100%, 1120px, max(180px, calc((100cqh - 72px) * 1.7857))); }
-  .reviewing .answers { width: min(100%, 920px, max(180px, calc((100cqh - 110px) * 1.7857))); }
+  .study-layout .stage { gap: 2px; }
+  .study-layout .movie { width: min(100%, 1120px, max(180px, calc((100cqh - 72px) * 1.7857))); }
+  .study-layout .answers { width: min(100%, 920px, max(180px, calc((100cqh - 110px) * 1.7857))); }
 }
