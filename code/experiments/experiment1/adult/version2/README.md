@@ -1,8 +1,8 @@
 # Adult pilot, version 2
 
-The [portable reviewer](../../../../../docs/adult-pilot-review.zip) can be shared with a collaborator. Extract the ZIP and open its `index.html` in a browser. The four cases, their movies, and their response pictures are included. The reviewer opens at consent and provides case, version, screen, playback and navigation controls.
+The [portable reviewer](../../../../../docs/adult-pilot-review.zip) can be shared with a collaborator. Extract the ZIP and open its `reviewer.html` in a browser. The four cases, their movies, and their response pictures are included. The reviewer opens at consent and provides case, version, screen, playback and navigation controls.
 
-To use the checkout, start `python3 -m http.server 8000 --bind 127.0.0.1` in the parent `adult` directory and open [the reviewer](http://127.0.0.1:8000/version-2/). The [standalone participant route](study.html) offers a CSV download. Study Console links with an assignment open the participant procedure directly.
+Double-click [index.html](index.html) for the participant study or [reviewer.html](reviewer.html) for the reviewer. Both open directly from this folder with their local scripts and media. Standalone sessions offer a CSV download. For Study Console collection, serve `index.html` over HTTPS and launch it with the Console assignment.
 
 ## Procedure
 

@@ -23,6 +23,6 @@ Mini Ma — Project Lead. Karen Fang — Project Backup. Kyle Messenger — Memb
 
 ## Studies and repository structure
 
-Experiment 1 now includes the [revised adult pilot](code/experiments/experiment-1/adult/version-2/README.md), the [archived adult study](code/experiments/experiment-1/adult/version-1/README.md), the [child implementation](code/experiments/experiment-1/children), and the [original storyboards](code/experiments/experiment-1/slides). The [offline reviewer ZIP](docs/adult-pilot-review.zip) is ready to share.
+Experiment 1 now includes the [revised adult pilot](code/experiments/experiment1/adult/version2/README.md), the [archived adult study](code/experiments/experiment1/adult/version1/README.md), the [child implementation](code/experiments/experiment1/children), and the [original storyboards](code/experiments/experiment1/slides). The [offline reviewer ZIP](docs/adult-pilot-review.zip) is ready to share.
 
 Use [PROJECT_STATUS.md](PROJECT_STATUS.md) for current ownership, open decisions, and handoff. Store appropriately de-identified analysis data only; keep identifiable participant files and credentials outside GitHub.

@@ -6,13 +6,13 @@
 - Project Backup: Karen Fang.
 - Member: Kyle Messenger.
 - Faculty oversight: David Rose.
-- Experiment 1: [adult pilot version 2](code/experiments/experiment-1/adult/version-2/README.md) is available for internal review. The child study remains in development.
+- Experiment 1: [adult pilot version 2](code/experiments/experiment1/adult/version2/README.md) is available for internal review. The child study remains in development.
 
 ## Current work and next steps
 
 Start with the README and the two papers David sent on September 27: Naigles (1990) and Arunachalam & Dennis (2019; online 2018). Mini confirmed on October 1 that she would lead. Compare the papers’ learning and test procedures and identify adaptations for asynchronous Lookit. Mini coordinates next steps with Karen and Kyle; specific assignments and dates are to be agreed.
 
-The Incubator/absence project continues alongside this separate causal-verb learning project. The original adult implementation is archived in [version 1](code/experiments/experiment-1/adult/version-1/README.md).
+The Incubator/absence project continues alongside this separate causal-verb learning project. The original adult implementation is archived in [version 1](code/experiments/experiment1/adult/version1/README.md).
 
 ## Open decisions
 

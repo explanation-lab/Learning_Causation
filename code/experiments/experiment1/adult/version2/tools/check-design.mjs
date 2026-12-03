@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cells,design,version} from '../js/design.js';
-import {cases,kinds,question,sentences} from '../js/stories.js';
+import '../js/stories.js';
+import '../js/design.js';
 
-
+const {cells, design, version, cases, kinds, question, sentences} = globalThis.CausationPilot;
 const ids=Object.keys(cases);
 const manifest=JSON.parse(fs.readFileSync(new URL('../explanation-lab.config.json',import.meta.url)));
 assert.equal(manifest.experimentVersion,version);

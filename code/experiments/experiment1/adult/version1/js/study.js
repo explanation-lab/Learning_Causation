@@ -2,11 +2,11 @@
   'use strict';
   const C = window.STUDY_CONFIG, T = C.timing;
   const Q = new URLSearchParams(location.search);
-  const RESEARCHER = Q.get('researcher') === '1' || Q.get('preview') === '1';
+  const RESEARCHER = document.body.hasAttribute('data-reviewer');
   const SC_OVERRIDE = (Q.get('scenarios') || '').split(',').filter(id => C.scenarios.some(s => s.id === id));
   const SIDE_OVERRIDE = Q.get('side');
   const FIXED_T = C.teachingConditions.includes(Q.get('teaching')) ? Q.get('teaching') : null;
-  const START = parseInt(Q.get('start') || '0', 10) || 0;
+  const START = RESEARCHER ? (parseInt(Q.get('start'), 10) || 0) : 0;
   const PID = Q.get('PROLIFIC_PID') || Q.get('pid') || 'P' + Math.random().toString(36).slice(2, 8);
   const SEED = Q.get('seed') ? parseInt(Q.get('seed'), 10) : Math.floor(Math.random() * 2 ** 31);
 
@@ -167,7 +167,7 @@
   const timeline = pre.concat(tl.slice(Math.min(START, tl.length)), [{ type: EndPlugin, title: C.text.endTitle, body: C.text.endBody, data: { phase: 'end' } }]);
   jsPsych.data.addProperties({ seed: SEED, teaching_condition: TEACH, person_side: PERSON_SIDE, scenario_order: scenarios.map(s => s.id).join('>'), condition_orders: condOrders.map(o => o.join('>')).join(' | ') });
 
-  // ---------- researcher panel (?researcher=1) ----------
+  // ---------- researcher panel ----------
   if (RESEARCHER) {
     const ids = C.scenarios.map(x => x.id), pairs = []; ids.forEach((a, i) => ids.slice(i + 1).forEach(b => pairs.push(a + ',' + b)));
     const opt = (v, cur, l) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + (l || v) + '</option>';
@@ -179,7 +179,7 @@
       '<p style="margin:4px 0">Teaching: <b>' + TEACH + '</b><br>Order: <b>' + scenarios.map(s => s.id).join(' → ') + '</b><br>Condition orders: <b>' + condOrders.map(o => o.join('→')).join(' | ') + '</b><br>Person side: <b>' + PERSON_SIDE + '</b><br>seed ' + SEED + '</p>' +
       '<button id="rs">Skip current screen (N)</button><h4>Jump to screen</h4>' + tl.map((x, i) => '<button class="j' + (i === START ? ' cur' : '') + '" data-i="' + i + '">' + (i + 1) + '. ' + x._label + '</button>').join('') + '</div>';
     document.body.appendChild(rp);
-    const go = start => { const u = new URL(location.href); u.searchParams.set('researcher', '1'); const c = rp.querySelector('#rc').value; c ? u.searchParams.set('scenarios', c) : u.searchParams.delete('scenarios'); const sd = rp.querySelector('#rd').value; sd ? u.searchParams.set('side', sd) : u.searchParams.delete('side'); const tt = rp.querySelector('#rt').value; tt ? u.searchParams.set('teaching', tt) : u.searchParams.delete('teaching'); u.searchParams.set('seed', SEED); start ? u.searchParams.set('start', start) : u.searchParams.delete('start'); location.href = u; };
+    const go = start => { const u = new URL(location.href); const c = rp.querySelector('#rc').value; c ? u.searchParams.set('scenarios', c) : u.searchParams.delete('scenarios'); const sd = rp.querySelector('#rd').value; sd ? u.searchParams.set('side', sd) : u.searchParams.delete('side'); const tt = rp.querySelector('#rt').value; tt ? u.searchParams.set('teaching', tt) : u.searchParams.delete('teaching'); u.searchParams.set('seed', SEED); start ? u.searchParams.set('start', start) : u.searchParams.delete('start'); location.href = u; };
     rp.querySelector('#rr').onclick = () => go(START);
     rp.querySelector('#rs').onclick = () => window.__skip && window.__skip();
     rp.querySelector('#rpm').onclick = e => { e.preventDefault(); rp.classList.toggle('min'); };

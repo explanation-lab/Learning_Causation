@@ -3,11 +3,11 @@
   const C = window.STUDY_CONFIG, T = C.timing;
   const Q = new URLSearchParams(location.search);
   const GROUP = Q.get('group') === 'adults' ? 'adults' : 'children';
-  const RESEARCHER = Q.get('researcher') === '1' || Q.get('preview') === '1';
+  const RESEARCHER = document.body.hasAttribute('data-reviewer');
   const SC_OVERRIDE = (Q.get('scenarios') || '').split(',').filter(id => C.scenarios.some(s => s.id === id));
   const SIDE_OVERRIDE = Q.get('side');
   const FIXED_T = ['lexical', 'periphrastic'].includes(Q.get('teaching')) ? Q.get('teaching') : null;
-  const START = parseInt(Q.get('start') || '0', 10) || 0;
+  const START = RESEARCHER ? (parseInt(Q.get('start'), 10) || 0) : 0;
   const PID = Q.get('pid') || 'P' + Math.random().toString(36).slice(2, 8);
   const SEED = Q.get('seed') ? parseInt(Q.get('seed'), 10) : Math.floor(Math.random() * 2 ** 31);
 
@@ -271,7 +271,7 @@
       '<button id="rs" class="sec">Skip current screen (N)</button><h4>Jump to screen</h4>' +
       tl.map((x, i) => '<button class="j' + (i === START ? ' cur' : '') + '" data-i="' + i + '">' + (i + 1) + '. ' + x._label + '</button>').join('') + '</div>';
     document.body.appendChild(rp);
-    const go = (start) => { const u = new URL(location.href); u.searchParams.set('researcher', '1'); u.searchParams.set('group', rp.querySelector('#rg').value); const c = rp.querySelector('#rc').value; c ? u.searchParams.set('scenarios', c) : u.searchParams.delete('scenarios'); const sd = rp.querySelector('#rd').value; sd ? u.searchParams.set('side', sd) : u.searchParams.delete('side'); const tt = rp.querySelector('#rt').value; tt ? u.searchParams.set('teaching', tt) : u.searchParams.delete('teaching'); u.searchParams.set('seed', SEED); start ? u.searchParams.set('start', start) : u.searchParams.delete('start'); location.href = u; };
+    const go = (start) => { const u = new URL(location.href); u.searchParams.set('group', rp.querySelector('#rg').value); const c = rp.querySelector('#rc').value; c ? u.searchParams.set('scenarios', c) : u.searchParams.delete('scenarios'); const sd = rp.querySelector('#rd').value; sd ? u.searchParams.set('side', sd) : u.searchParams.delete('side'); const tt = rp.querySelector('#rt').value; tt ? u.searchParams.set('teaching', tt) : u.searchParams.delete('teaching'); u.searchParams.set('seed', SEED); start ? u.searchParams.set('start', start) : u.searchParams.delete('start'); location.href = u; };
     rp.querySelector('#rr').onclick = () => go(START);
     rp.querySelector('#rs').onclick = () => window.__skip && window.__skip();
     rp.querySelector('#rpm').onclick = e => { e.preventDefault(); rp.classList.toggle('min'); };

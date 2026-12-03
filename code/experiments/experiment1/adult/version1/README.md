@@ -1,6 +1,6 @@
 # Causation study — adults (jsPsych 8)
 
-Serve with `python3 -m http.server`, open `index.html`. The study loads its bundled copy of jsPsych 8.2.1 from `vendor/`.
+Double-click [index.html](index.html) to take the study or [reviewer.html](reviewer.html) to open the researcher panel. The study loads its bundled copy of jsPsych 8.2.1 from `vendor/`.
 
 ## What participants do
 1. Consent (placeholder text in js/config.js -> `text.consentBody`; add your IRB text) -> instructions -> Start (full screen).

@@ -1,6 +1,6 @@
 # Causation study v2 (jsPsych 8) — 4 scenarios, 2 per participant
 
-Serve with `python3 -m http.server` and open `index.html`. jsPsych loads from unpkg (see `study.html`).
+Double-click [index.html](index.html) to run the child study or [reviewer.html](reviewer.html) to open its researcher panel. The folder includes jsPsych and the study media.
 
 ## Design (all settings in js/config.js)
 - **Scenarios:** popping, cracking, breaking, falling (block). Each participant gets 2, chosen at random
@@ -16,7 +16,7 @@ Serve with `python3 -m http.server` and open `index.html`. jsPsych loads from un
 - **Person side fixed per participant:** the person is on the same side (left or right) in every test picture;
   chosen at random per participant (`personSide`), recorded as `person_side`.
 - **Full screen:** entered on the Start click; if the participant leaves it, a "return to full screen" prompt appears.
-- URL options: `?group=children|adults&scenarios=breaking,falling&side=left|right&teaching=lexical|periphrastic&seed=N&researcher=1`
+- URL options: `?group=children|adults&scenarios=breaking,falling&side=left|right&teaching=lexical|periphrastic&seed=N`
 
 ## Media (assets/video, assets/img)
 - breaking: new .mov files converted to mp4 (1280x720, 30 fps). The training video had only the lexical caption

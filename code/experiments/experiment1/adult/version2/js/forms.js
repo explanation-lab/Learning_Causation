@@ -1,4 +1,6 @@
-export const consent = `<div id="consent-scroll">
+(() => {
+  'use strict';
+  const consent = `<div id="consent-scroll">
       <h2>Consent form</h2>
       <p>Thank you for considering taking part in this study. We appreciate your time and effort. In this study, we will ask you to watch an illustrated example and three stories about each of four characters. After each of the three stories, you will answer two questions by choosing a person or an object. There are no right or wrong answers. At the end, we will ask optional questions about your age, gender, race, and ethnicity. Please allow about 8 minutes. If you were recruited through a participant platform, the study listing gives the payment or credit for taking part. We do not anticipate any risks from participating in this research. While you will not directly benefit from taking part in this research study, we hope society and the scientific community will benefit from the knowledge gained about human psychology and judgment.</p>
       <p>Your participation is voluntary and you can stop at any time. If you are at least 18 years old, choose ‘I agree’ to continue. If you do not wish to participate, choose ‘I do not agree’ or close the browser window.</p>
@@ -7,17 +9,17 @@ export const consent = `<div id="consent-scroll">
       <p>Taking part in this study is voluntary. You can stop at any time. Withdrawal or refusal to participate will not result in any penalty. You do not waive any legal rights or release any agent from liability for negligence by consenting to participate.</p>
       <p>If you consent to take part in this survey, please indicate so below.</p>
     </div>`;
-export const DEMOGRAPHIC_FIELDS = ["age", "gender", "race", "ethnicity"];
+  const DEMOGRAPHIC_FIELDS = ["age", "gender", "race", "ethnicity"];
 
-export const demographics = (() => {
-  function choices(name, label, options) {
-    const responses = [...options, "Prefer not to answer"].map(option =>
-      `<label><input type="radio" name="${name}" value="${option}"> ${option}</label>`
-    ).join("");
-    return `<fieldset><legend>${label}</legend><div class="demographic-options">${responses}</div></fieldset>`;
-  }
+  const demographics = (() => {
+    function choices(name, label, options) {
+      const responses = [...options, "Prefer not to answer"].map(option =>
+        `<label><input type="radio" name="${name}" value="${option}"> ${option}</label>`
+      ).join("");
+      return `<fieldset><legend>${label}</legend><div class="demographic-options">${responses}</div></fieldset>`;
+    }
 
-  return `<section class="demographics" aria-labelledby="demographics-heading">
+    return `<section class="demographics" aria-labelledby="demographics-heading">
     <h1 id="demographics-heading" tabindex="-1">Demographic information</h1>
     <p>You’ve completed all the stories. These last questions are optional.</p>
     <div class="demographics-fields">
@@ -33,4 +35,7 @@ export const demographics = (() => {
       ${choices("ethnicity", "Ethnicity", ["Hispanic or Latino", "Not Hispanic or Latino"])}
     </div>
   </section>`;
+  })();
+
+  Object.assign(globalThis.CausationPilot, {consent, demographics, DEMOGRAPHIC_FIELDS});
 })();
