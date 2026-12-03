@@ -2,7 +2,7 @@
   'use strict';
   const {cases, kinds, question, sentences} = globalThis.CausationPilot;
 
-  const version='learning-causation-adult-2.3.0';
+  const version='learning-causation-adult-2.3.1';
   const ids=Object.keys(cases);
   const cells={};
   for(const [i,a] of ids.entries())for(const b of ids.slice(i+1))for(const side of ['left','right']){

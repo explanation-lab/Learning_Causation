@@ -14,8 +14,8 @@
       periphrastic:c.name + ' caused the ' + c.target + ' to ' + c.verb + '!'};
   }
   function question(c, form) {
-    return form === 'lexical' ? 'Which one ' + c.past + ' the ' + c.target + '?' :
-      'Which one caused the ' + c.target + ' to ' + c.verb + '?';
+    return form === 'lexical' ? 'Which of these ' + c.past + ' the ' + c.target + '?' :
+      'Which of these caused the ' + c.target + ' to ' + c.verb + '?';
   }
 
   globalThis.CausationPilot = {cases, kinds, upper, question, sentences};
