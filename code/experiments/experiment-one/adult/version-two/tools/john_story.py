@@ -23,6 +23,7 @@ def john(d,kind):
     def prop(i,key,box):
         pic=d.add(i,props[key],box,template=plain)
         nodes(pic,'p:nvPicPr/p:cNvPr')[0].set('name',key)
+        return pic
 
     if kind=='training':
         d.insert_before(7,(11,12,13))
@@ -63,14 +64,24 @@ def john(d,kind):
     for i in range(start,max(d.slides)+1):
         d.clear_pictures(i)
         set_caption(d.slides[i],captions[max(n for n in captions if n<=i)])
-        prop(i,'broken' if i>impact else 'braced',(600,270,300,210))
+        # Soles, tires and the log meet at y=458 after allowing for each
+        # picture's transparent margins. Keep that baseline throughout the roll.
+        if i<=impact:
+            prop(i,'braced',(640,305,300,210))
+        else:
+            # The broken-stick picture includes both the stationary log and a
+            # detached piece. Split at the empty row 465 of its 630-pixel canvas.
+            log=prop(i,'broken',(640,305,300,155))
+            nodes(log,'.//a:srcRect')[0].set('b',str(round(100000*165/630)))
+            piece=prop(i,'broken',(620,428,300,55))
+            nodes(piece,'.//a:srcRect')[0].set('t',str(round(100000*465/630)))
         x=truck_x[i-start]
         if x is not None:
-            prop(i,'truck',(x,301,160,100))
+            prop(i,'truck',(x,346,182,114))
         if kind=='indirect' and i>=5:
-            d.add(i,lean,(23+(min(i,6)-5)*15,110,250,333))
+            d.add(i,lean,(90+(min(i,6)-5)*15,126,250,333))
         elif kind=='uninvolved':
-            d.add(i,'349d4548',(99,46,209,412))
+            d.add(i,'349d4548',(99,54,209,412))
         else:
             d.add(i,plain,(68,46,190,417))
 

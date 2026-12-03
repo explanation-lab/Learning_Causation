@@ -306,6 +306,9 @@ def build(case,work,kinds=None):
         if john_training:
             pos=source_visible.index(7)
             seq['training']=source_visible[:pos]+[11,12,13]+source_visible[pos:]
+        if 'training' in seq:
+            seq['training']=[i for i in seq['training']
+                             if not re.fullmatch(r'The .+ is whole\.',caption(d.slides[i]))]
         visible=list(itertools.chain.from_iterable(seq.values()))
         path=SLIDES/(case+'.pptx') if deck_kind=='combined' else SLIDES/case/(deck_kind+'.pptx')
         untouched=case=='popping' and deck_kind=='uninvolved'
