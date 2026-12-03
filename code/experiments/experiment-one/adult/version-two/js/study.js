@@ -16,7 +16,6 @@ const online=!!params.get('study')&&!review;
 const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page=html=>'<div class="page">'+html+'</div>';
 const button=(label,id,style='btn')=>`<button type="button" class="${style}" id="${id}">${label}</button>`;
-const skip=label=>button(label,'skip','linkbtn');
 const find=(el,sel)=>el.querySelector(sel);
 let lab, js, plan, seed, active=0, session, storageKey, prior, declined=false;
 function showProgress(completed){
@@ -84,16 +83,23 @@ class StudyScreen {
       find(el,'#agree').onclick=()=>finish({consent:true});
       find(el,'#decline').onclick=()=>{declined=true;this.engine.abortExperiment('');};
     } else if(s.phase==='instructions'){
-      el.innerHTML=page('<h1>Picture stories</h1><p>You will meet four characters. For each character, watch one example and read the sentences on screen. Then watch three more stories about that character.</p><p>After each of those three stories, answer two questions. For each question, choose the person or the object you think it asks about.</p><p>You can skip any story or question.</p><div class="actions">'+button('Start','next')+'</div>');
+      el.innerHTML='<section class="page instructions"><h1>Instructions</h1>'+
+        '<p>You’ll meet four different characters and watch several examples of what they do.</p>'+
+        '<p>After each scene, you’ll be asked questions about what you watched.</p>'+
+        '<p>When you’re ready to begin, click Start.</p>'+
+        '<div class="actions">'+button('Start','next')+'</div></section>';
       find(el,'#next').onclick=()=>{if(!review){try{document.documentElement.requestFullscreen?.().catch(()=>{});}catch{}}finish();};
     } else if(s.phase==='story_intro'){
       el.innerHTML='<section class="story-intro"><p>Next, you’ll watch three short stories. After each story, you’ll answer two questions.</p>'+button('Start story','start-story')+'</section>';
       find(el,'#start-story').onclick=()=>finish();
     } else if(s.media){
-      el.innerHTML='<section class="stage" aria-label="'+(s.phase==='training'?'Example':'Story')+'"><div class="frame movie"><video muted playsinline preload="auto" aria-label="Captioned picture story"></video></div><div class="media-message" role="status"></div>'+skip('Skip this story')+'</section>';
+      el.innerHTML='<section class="stage" aria-label="'+(s.phase==='training'?'Example':'Story')+'"><div class="frame movie"><video muted playsinline preload="auto" aria-label="Captioned picture story"></video></div><div class="media-message" role="status"></div></section>';
       const video=find(el,'video'),msg=find(el,'.media-message');
-      const result=skipped=>finish({skipped,played_seconds:Number(video.currentTime.toFixed(3)),media_duration:Number.isFinite(video.duration)?video.duration:null});
-      find(el,'#skip').onclick=()=>result(true);video.onended=()=>result(false);
+      if(!review){
+        video.disablePictureInPicture=true;
+        video.oncontextmenu=e=>e.preventDefault();
+      }
+      video.onended=()=>finish({skipped:false,played_seconds:Number(video.currentTime.toFixed(3)),media_duration:video.duration});
       function retry(message,reload){
         if(finished)return;
         msg.innerHTML=message+' '+button(reload?'Reload story':'Play story','play','btn secondary');
@@ -123,20 +129,24 @@ class StudyScreen {
       const options=plan.side==='left'?['person','object']:['object','person'];
       const label=e=>e==='person'?c.name:'The '+c.item;
       el.innerHTML='<section class="stage"><h1>'+s.prompt_text+'</h1><div class="answers"><div class="frame"><img alt="'+options.map(label).join(' and ')+'" src="assets/img/'+s.scenario+'_'+plan.side+'.jpg"></div><div class="btnrow">'+
-        options.map(e=>'<button disabled class="ans" data-entity="'+e+'">'+label(e)+'</button>').join('')+'</div></div>'+skip('Skip this question')+'</section>';
+        options.map(e=>'<button disabled class="ans" data-entity="'+e+'">'+label(e)+'</button>').join('')+'</div></div></section>';
       const buttons=[...el.querySelectorAll('.ans')],image=el.querySelector('img');
-      let start;const respond=(e,i)=>finish({skipped:!e,response_entity:e,response_label:e?label(e):null,response_side:e?['left','right'][i]:null,rt:start===undefined?null:Math.round(performance.now()-start)});
+      let start;
       const ready=()=>{timer=setTimeout(()=>{start=performance.now();buttons.forEach(b=>b.disabled=false);},600);};
       if(image.complete&&image.naturalWidth)ready();else image.onload=ready;
       image.onerror=()=>{image.alt='The response picture could not load.';const retry=document.createElement('button');retry.className='linkbtn';retry.textContent='Reload picture';retry.onclick=()=>{retry.remove();image.src=image.src;};image.parentElement.after(retry);};
-      buttons.forEach((b,i)=>b.onclick=()=>respond(b.dataset.entity,i));
-      find(el,'#skip').onclick=()=>respond(null);
+      buttons.forEach((b,i)=>b.onclick=()=>finish({
+        skipped:false,response_entity:b.dataset.entity,response_label:b.textContent,
+        response_side:['left','right'][i],rt:Math.round(performance.now()-start)
+      }));
     } else if(s.phase==='demographics'){
-      el.innerHTML=page('<form>'+demographics+'<div class="actions"><button class="btn" type="submit">Finish study</button>'+skip('Skip demographics')+'</div></form>');
+      el.innerHTML=page('<form>'+demographics+'<div class="actions"><button class="btn" type="submit">Finish study</button></div></form>');
       const form=find(el,'form');
-      const complete=skipped=>{const fields=new FormData(form);
-        finish({...Object.fromEntries(DEMOGRAPHIC_FIELDS.map(k=>[k,skipped?null:(fields.get(k)||null)])),skipped});};
-      form.onsubmit=e=>{e.preventDefault();complete(false);};find(el,'#skip').onclick=()=>complete(true);
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const fields=new FormData(form);
+        finish({...Object.fromEntries(DEMOGRAPHIC_FIELDS.map(k=>[k,fields.get(k)||null])),skipped:false});
+      };
     }
     window.scrollTo(0,0);el.scrollTop=0;
   }

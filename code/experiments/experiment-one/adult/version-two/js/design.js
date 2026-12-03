@@ -1,5 +1,5 @@
 import {cases,kinds,question,sentences} from './stories.js';
-export const version='learning-causation-adult-2.2.1';
+export const version='learning-causation-adult-2.3.0';
 const ids=Object.keys(cases);
 export const cells={};
 for(const [i,a] of ids.entries())for(const b of ids.slice(i+1))for(const side of ['left','right']){

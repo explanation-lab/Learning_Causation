@@ -3,7 +3,7 @@
   "manifestVersion": "1.2.0",
   "schemaVersion": "2.0.0",
   "jsPsychVersion": "8.2.1",
-  "experimentVersion": "learning-causation-adult-2.2.1",
+  "experimentVersion": "learning-causation-adult-2.3.0",
   "clientVersion": "1.5.1",
   "assignmentType": "counterbalanced_within_participant",
   "launchAssignmentParameter": "condition",

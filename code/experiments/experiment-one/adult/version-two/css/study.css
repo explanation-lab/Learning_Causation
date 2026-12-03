@@ -2,6 +2,8 @@
 *{box-sizing:border-box}body{margin:0;background:#fff}a{color:#315f88}h1{font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.15}h2{font-size:1.3rem}p{margin:.65em 0 1em}
 #study{min-height:100svh}.page{max-width:800px;margin:auto;padding:clamp(18px,4vw,42px);text-align:left}.center{text-align:center}
 .actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:1em 0}
+.page.instructions{display:grid;align-content:center;gap:1em;min-height:100cqh;text-align:center}
+.instructions :is(h1,p,.actions){margin:0}
 button,.button{font:inherit;cursor:pointer}.btn,.button{display:inline-block;text-decoration:none;background:#315f88;color:#fff;padding:11px 25px;border:2px solid #315f88;border-radius:12px;font-size:1.1rem;font-weight:600}
 .btn:hover,.button:hover{background:#244a6b;box-shadow:0 0 0 3px #d3e4f4}.secondary{background:#fff;color:#315f88}.secondary:hover{background:#e2edf7}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b66a00;outline-offset:4px}button:disabled{cursor:default;opacity:.52}
