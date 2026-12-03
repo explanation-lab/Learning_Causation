@@ -1,10 +1,10 @@
 # Adult pilot, version two
 
-From this directory, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the study menu](http://127.0.0.1:8000/). The checked-in study runs without a build. It includes jsPsych 8.2.1, videos and response pictures locally. The standalone route offers a CSV download. The researcher route supports a seed, an assignment and jumping to any screen.
+From the parent `adult` directory, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the study menu](http://127.0.0.1:8000/version-two/). This also serves the original clips for the side-by-side review. The checked-in study runs without a build. It includes jsPsych 8.2.1, videos and response pictures locally. The standalone route offers a CSV download. The researcher route supports a seed, an assignment and jumping to any screen.
 
 ## Procedure
 
-Participants consent, see the instructions, watch four shuffled training examples, and then watch twelve shuffled test events. The examples use English verbs. The first outcome caption is always inchoative, such as “Look! The balloon popped!” Both “Rebecca popped the balloon!” and “Rebecca caused the balloon to pop!” follow. The lexical form appears first in exactly two of the four examples for each adult.
+Participants choose “I agree” or “I do not agree”. After instructions, each adult receives four shuffled character blocks. Each block starts with its training example and continues immediately to the same character’s three test events in random order. The examples use English verbs. The first outcome caption is always inchoative, such as “Look! The balloon popped!” Both “Rebecca popped the balloon!” and “Rebecca caused the balloon to pop!” follow. The lexical form appears first in exactly two of the four examples for each adult.
 
 | Case | Person | Moving object | Outcome |
 | --- | --- | --- | --- |
@@ -17,17 +17,21 @@ Each case has an indirect, omission and uninvolved event. Each event ends with b
 
 ## Slide and movie sources
 
-The [four editable PowerPoint decks](assets/slides) contain both training orders, all three test events and both response-picture orientations. Speaker notes identify each sequence, keyframe and hold time. Captions are editable text. Characters, moving objects, targets and scenery are separate picture layers. The matching MP4s are in [assets/video](assets/video) and the eight response pictures in [assets/img](assets/img). The adult videos use on-screen captions.
+The [PowerPoint files](assets/slides) are edited copies of the team’s [original decks](../../slides). Use the [review page](compare.html) to play the original and revised clips together at normal speed. [Rebecca’s block](study.html?researcher=1&block=popping&seed=7) includes consent, training, three test events and six questions. The participant link always runs all four blocks.
 
-The file in [js/stories.js](js/stories.js) defines the words. [tools/boards.mjs](tools/boards.mjs) defines the sequence, captions, poses and contacts. [tools/art.mjs](tools/art.mjs) draws the scenery and objects using character heads adapted from the original study. Rebuild movies, decks and pictures together after changing their shared sources. Direct PowerPoint edits affect the deck only.
+- Breaking and popping each have four decks in their own subdirectory. Each training deck has both possible final sentences. The movie build swaps the final two outcome slides for the counterbalanced order.
+- Cracking and falling retain the original combined decks. Only the pilot’s training and three test segments are visible. John’s truck, log and sticks are transparent props. Each character uses a whole original picture.
+- The choice pictures for Ike, Nina and Rebecca are the exact archived JPEGs. John’s choice pictures retain the original person and replace the red ball with the toy truck.
+
+The participant movies are checked in under [assets/video](assets/video). To reproduce them from the team’s sources, run from this directory:
 
 ```sh
 node tools/check-design.mjs
-node tools/build-media.mjs          # all four cases
-node tools/build-media.mjs popping  # one case
+python3 tools/build_media.py
+python3 tools/build_media.py popping --work /tmp/popping-frame-review
 ```
 
-Media generation uses Node.js 22+, sharp 0.35.5, @oai/artifact-tool 2.8.194 (bundled Codex runtime), and FFmpeg with libx264. Set `NODE_PATH` to the shared Node modules if needed and `FFMPEG` to the encoder executable if it is outside PATH.
+The media build uses Python with lxml and Pillow, LibreOffice, Poppler’s pdftoppm, and FFmpeg with libx264. Set `SOFFICE` or `FFMPEG` if needed. `CAPTION_FONT` can specify a bold sans-serif font. The deck edits are in [build_media.py](tools/build_media.py) and [john_story.py](tools/john_story.py). The movie builder reuses the archived stills and original caption bands on unaltered shots. Changes to the working decks should also be recorded in the build scripts before regenerating.
 
 ## Assignment and data
 

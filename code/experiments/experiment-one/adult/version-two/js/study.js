@@ -4,6 +4,7 @@ import {consent,demographics,DEMOGRAPHIC_FIELDS} from './forms.js';
 const root=document.querySelector('#study');
 const params=new URLSearchParams(location.search);
 const review=params.get('researcher')==='1';
+const reviewBlock=review && params.get('block')==='popping';
 const online=!!params.get('study')&&!review;
 const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page=html=>'<div class="page">'+html+'</div>';
@@ -67,16 +68,12 @@ class StudyScreen {
     };
     if(review)document.querySelector('#jump').value=String(index);
     if(s.phase==='consent'){
-      el.innerHTML=page(consent+'<label class="eligibility"><input type="checkbox" id="adult"> I am 18 years old or older.</label><div class="actions">'+button('I agree','agree')+button('I do not agree','decline','btn secondary')+'</div>');
-      const agree=find(el,'#agree');agree.disabled=true;
-      find(el,'#adult').onchange=e=>{agree.disabled=!e.target.checked;};
-      agree.onclick=()=>finish({consent:true,adult_eligible:true});
+      el.innerHTML=page(consent+'<div class="actions">'+button('I agree','agree')+button('I do not agree','decline','btn secondary')+'</div>');
+      find(el,'#agree').onclick=()=>finish({consent:true});
       find(el,'#decline').onclick=()=>{declined=true;this.engine.abortExperiment('');};
-    } else if(['instructions','test_instructions'].includes(s.phase)){
-      const first=s.phase==='instructions';
-      el.innerHTML=page('<h1>'+ (first?'Picture stories':'The next stories')+'</h1><p>'+
-        (first?'First, watch four short examples. Read the sentences that appear with each picture. After the examples, you’ll watch twelve new stories.':'After each story, you will see two questions, one at a time. Choose the person or object you think each question asks about.')+'</p><p>You can skip any story or question.</p><div class="actions">'+button(first?'Start':'Continue','next')+'</div>');
-      find(el,'#next').onclick=()=>{if(first&&!review){try{document.documentElement.requestFullscreen?.().catch(()=>{});}catch{}}finish();};
+    } else if(s.phase==='instructions'){
+      el.innerHTML=page('<h1>Picture stories</h1><p>You will meet four characters. For each character, watch one example and read the sentences on screen. Then watch three more stories about that character.</p><p>After each of those three stories, answer two questions. For each question, choose the person or the object you think it asks about.</p><p>You can skip any story or question.</p><div class="actions">'+button('Start','next')+'</div>');
+      find(el,'#next').onclick=()=>{if(!review){try{document.documentElement.requestFullscreen?.().catch(()=>{});}catch{}}finish();};
     } else if(s.media){
       el.innerHTML='<section class="stage" aria-label="'+(s.phase==='training'?'Example':'Story')+'"><div class="frame movie"><video muted playsinline preload="auto" aria-label="Captioned picture story"></video></div><div class="media-message" role="status"></div>'+skip('Skip this story')+'</section>';
       const video=find(el,'video'),msg=find(el,'.media-message');
@@ -129,13 +126,16 @@ async function start(){
     if(lab.study.experimentVersion!==version||lab.study.conditions?.length!==Object.keys(cells).length||
        !lab.study.conditions.every(c=>Object.hasOwn(cells,c))||!Object.hasOwn(cells,lab.launch.condition))
       throw Error('The launch link does not match the adult version-two study.');
-    storageKey='causation-v2:'+JSON.stringify([lab.study.key,lab.launch.mode,lab.launch.participant,lab.launch.condition]);
+    storageKey=version+':'+JSON.stringify([lab.study.key,lab.launch.mode,lab.launch.participant,lab.launch.condition]);
     try {prior=JSON.parse(sessionStorage.getItem(storageKey));}catch{}
   }
   const requested=review&&params.get('seed');
   seed=prior?.seed??(requested!==false&&requested!==null&&/^\d{1,10}$/.test(requested)?Number(requested)>>>0:crypto.getRandomValues(new Uint32Array(1))[0]);
   session=prior?.session||crypto.randomUUID();
   plan=design(seed,online?lab.launch.condition:review?params.get('condition'):null);
+  if(reviewBlock){
+    plan.screens=plan.screens.filter(s=>!s.scenario||s.scenario==='popping');
+  }
   const startAt=prior?.next??(review?Math.max(0,Math.min(plan.screens.length-1,Number.parseInt(params.get('start'),10)||0)):0);
   js=initJsPsych({display_element:root,on_finish:showEnd,on_trial_finish:()=>{if(!declined&&online)checkpoint(active+1);}});
   const participant=online?lab.launch.participant.prolificPid:params.get('PROLIFIC_PID')||params.get('pid');

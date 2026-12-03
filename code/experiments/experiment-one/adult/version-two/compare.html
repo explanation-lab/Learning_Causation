@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Storyboard review · Adult pilot</title><link rel="stylesheet" href="css/study.css">
+<style>main{max-width:1440px;margin:auto;padding:1.5rem} .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:1rem}figure{margin:.6rem 0}figcaption{font-weight:650;margin:.6em 0}video{display:block;width:100%;border:4px solid #151515;border-radius:16px}select,button{margin-right:.6em}#play{margin-top:.6em}</style></head>
+<body><main><a href="index.html">Adult pilot</a><h1>Storyboard review</h1>
+<label>Character <select id="who"><option value="popping">Rebecca</option><option value="cracking">Ike</option><option value="falling">Nina</option><option value="breaking">John</option></select></label>
+<label>Clip <select id="clip"><option value="training_lexical">Training · lexical first</option><option value="training_periphrastic">Training · caused first</option><option>indirect</option><option>omission</option><option>uninvolved</option></select></label>
+<div class="pair"><figure><figcaption>Team’s original</figcaption><video id="original" controls muted playsinline preload="metadata"></video></figure><figure><figcaption>Revised pilot</figcaption><video id="revised" controls muted playsinline preload="metadata"></video></figure></div>
+<button class="btn" id="play">Play both from the beginning</button> <a href="study.html?researcher=1&amp;block=popping&amp;seed=7">Play Rebecca’s complete block</a>
+</main><script type="module">
+const select=id=>document.getElementById(id);
+const who=select('who'),clip=select('clip'),original=select('original'),revised=select('revised');
+function load(){const name=who.value+'_'+clip.value+'.mp4';original.src='../version-one/assets/video/'+name;revised.src='assets/video/'+name;}
+who.onchange=clip.onchange=load;
+select('play').onclick=()=>{for(const v of [original,revised]){v.currentTime=0;v.playbackRate=1;v.play().catch(()=>{});}};
+load();
+</script></body></html>

@@ -1,13 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Adult pilot · Picture stories</title><link rel="stylesheet" href="css/study.css"></head>
-<body><main class="page menu"><h1>Adult pilot</h1><p>Four training examples precede twelve picture stories. Each story has two questions.</p>
+<body><main class="page menu"><h1>Adult pilot</h1><p>For each of four characters, one training example is followed by three picture stories. Each story has two questions.</p>
 <section><h2>Participant view</h2><p><a class="button" href="study.html">Start standalone study</a></p><p class="note">Standalone sessions offer a CSV download. Use a registered Study Console link for automatic collection.</p></section>
-<section><h2>Researcher preview</h2><form action="study.html"><input type="hidden" name="researcher" value="1">
+<section><h2>Researcher preview</h2><p><a href="study.html?researcher=1&amp;block=popping&amp;seed=7">Play Rebecca’s complete block</a> · <a href="compare.html">Compare with the original clips</a></p><form action="study.html"><input type="hidden" name="researcher" value="1">
 <label for="cell">Training order and response side</label><select name="condition" id="cell"><option value="">Random assignment</option></select>
 <label for="seed">Randomization seed (optional)</label><input name="seed" id="seed" type="number" min="0" max="4294967295" step="1" placeholder="Random">
 <p><button class="btn" type="submit">Open researcher preview</button></p></form>
 <p class="note">The preview menu can jump to any story or question in the assigned sequence.</p></section>
-<section><h2>Editable storyboards</h2><ul id="decks"><li><a href="assets/slides/breaking.pptx">Breaking · John, toy truck and stick</a></li><li><a href="assets/slides/cracking.pptx">Cracking · Ike, rolling pin and egg</a></li><li><a href="assets/slides/falling.pptx">Toppling · Nina, ball and tower</a></li><li><a href="assets/slides/popping.pptx">Popping · Rebecca, pencil and balloon</a></li></ul></section></main>
+<section><h2>Editable storyboards</h2><ul>
+<li>John · Breaking<br><a href="assets/slides/breaking/training.pptx">Training</a> · <a href="assets/slides/breaking/indirect.pptx">Indirect</a> · <a href="assets/slides/breaking/omission.pptx">Omission</a> · <a href="assets/slides/breaking/uninvolved.pptx">Uninvolved</a></li>
+<li><a href="assets/slides/cracking.pptx">Ike · Cracking</a></li>
+<li><a href="assets/slides/falling.pptx">Nina · Toppling</a></li>
+<li>Rebecca · Popping<br><a href="assets/slides/popping/training.pptx">Training</a> · <a href="assets/slides/popping/indirect.pptx">Indirect</a> · <a href="assets/slides/popping/omission.pptx">Omission</a> · <a href="assets/slides/popping/uninvolved.pptx">Uninvolved</a></li>
+</ul><p><a href="assets/review/john.jpg">John’s three review frames</a></p></section></main>
 <script type="module">
 import {cells} from './js/design.js';
 const q=new URLSearchParams(location.search);
