@@ -23,6 +23,6 @@ Mini Ma — Project Lead. Karen Fang — Project Backup. Kyle Messenger — Memb
 
 ## Studies and repository structure
 
-Current phase: literature review and study design. No experiment, data, analysis, or result has been supplied for this new project. The repository starts from the lab research-project template: `code/R/`, `code/experiments/`, `data/`, `docs/`, and `figures/`. Keep `docs/` for browser-renderable output. Add reproducibility commands when an implementation exists.
+Experiment 1 now includes the [revised adult pilot](code/experiments/experiment-one/adult/version-two/README.md), the [archived adult study](code/experiments/experiment-one/adult/version-one/README.md), the [child implementation](code/experiments/experiment-one/children), and the [original storyboards](code/experiments/experiment-one/slides). The repository starts from the lab research-project template: `code/R/`, `code/experiments/`, `data/`, `docs/`, and `figures/`. Keep `docs/` for browser-renderable output. Add reproducibility commands when an implementation exists.
 
 Use [PROJECT_STATUS.md](PROJECT_STATUS.md) for current ownership, open decisions, and handoff. Store appropriately de-identified analysis data only; keep identifiable participant files and credentials outside GitHub.

@@ -1,0 +1,52 @@
+{
+  "format": "explanation-lab-study-config",
+  "manifestVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
+  "jsPsychVersion": "8.2.1",
+  "experimentVersion": "learning-causation-adult-2.0.0",
+  "clientVersion": "1.5.1",
+  "assignmentType": "counterbalanced_within_participant",
+  "launchAssignmentParameter": "condition",
+  "launchConditions": [
+    "breaking_cracking_left",
+    "breaking_cracking_right",
+    "breaking_falling_left",
+    "breaking_falling_right",
+    "breaking_popping_left",
+    "breaking_popping_right",
+    "cracking_falling_left",
+    "cracking_falling_right",
+    "cracking_popping_left",
+    "cracking_popping_right",
+    "falling_popping_left",
+    "falling_popping_right"
+  ],
+  "conditions": [
+    "breaking_cracking_left",
+    "breaking_cracking_right",
+    "breaking_falling_left",
+    "breaking_falling_right",
+    "breaking_popping_left",
+    "breaking_popping_right",
+    "cracking_falling_left",
+    "cracking_falling_right",
+    "cracking_popping_left",
+    "cracking_popping_right",
+    "falling_popping_left",
+    "falling_popping_right"
+  ],
+  "internalFactors": [
+    "scenario",
+    "event_type",
+    "prompt_type",
+    "first_causative",
+    "person_side"
+  ],
+  "demographicsConfirmed": true,
+  "demographicFields": [
+    "age",
+    "gender",
+    "race",
+    "ethnicity"
+  ]
+}

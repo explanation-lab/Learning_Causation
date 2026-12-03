@@ -1,18 +1,18 @@
 # Project status
 
-- Last updated: October 12, 2026.
-- Current stage: literature review and study design.
+- Last updated December 3, 2026.
+- Current stage: adult pilot materials and internal review.
 - Project Lead: Mini Ma.
 - Project Backup: Karen Fang.
 - Member: Kyle Messenger.
 - Faculty oversight: David Rose.
-- Active study/experiment: none; the asynchronous Lookit study is planned.
+- Experiment 1: [adult pilot version two](code/experiments/experiment-one/adult/version-two/README.md) is available for internal review. The child study remains in development.
 
 ## Current work and next steps
 
 Start with the README and the two papers David sent on September 27: Naigles (1990) and Arunachalam & Dennis (2019; online 2018). Mini confirmed on October 1 that she would lead. Compare the papers’ learning and test procedures and identify adaptations for asynchronous Lookit. Mini coordinates next steps with Karen and Kyle; specific assignments and dates are to be agreed.
 
-The Incubator/absence project continues alongside this separate causal-verb learning project. No experiment, data, analysis or result is included in this new repository. `main` contains the starting structure and scientific overview. No superseded versions exist here.
+The Incubator/absence project continues alongside this separate causal-verb learning project. The original adult implementation is archived in [version one](code/experiments/experiment-one/adult/version-one/README.md).
 
 ## Open decisions
 
@@ -28,7 +28,7 @@ The Incubator/absence project continues alongside this separate causal-verb lear
 - [Slack](https://explanationlab.slack.com/archives/C0C8H07JLD9)
 - [Google Drive](https://drive.google.com/drive/folders/1GfpDlfil-SnwbqEd_iUM4WOv6hJxlYQS)
 
-Read the README first. Use the dashboard for agreed tasks, decisions and open questions; use Drive for shared reading/design notes and GitHub for code/materials as they exist. No executable experiment or analysis command is available yet. MiniMZY, karenyf4 and kam545 have repository write access. Mini, Karen and Kyle are members of the private Slack channel and have Editor access to the Learning Causation folder owned by cornell.explanation.lab@gmail.com.
+Read the README first. Use the dashboard for agreed tasks, decisions and open questions; use Drive for shared reading/design notes and GitHub for code/materials as they exist. The adult pilot README includes local run and verification commands. MiniMZY, karenyf4 and kam545 have repository write access. Mini, Karen and Kyle are members of the private Slack channel and have Editor access to the Learning Causation folder owned by cornell.explanation.lab@gmail.com.
 
 ## Latest Friday checkpoint
 

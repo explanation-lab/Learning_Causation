@@ -1,0 +1,47 @@
+import {cases,kinds,question,sentences} from './stories.js';
+export const version='learning-causation-adult-2.0.0';
+const ids=Object.keys(cases);
+export const cells={};
+for(const [i,a] of ids.entries())for(const b of ids.slice(i+1))for(const side of ['left','right']){
+  cells[[a,b,side].join('_')]={lexicalFirst:[a,b],side};
+}
+export function design(seed,assigned){
+  let state=seed>>>0;
+  function random(){
+    state=(state+0x6D2B79F5)>>>0;
+    let t=Math.imul(state^(state>>>15),state|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  }
+  function shuffle(rows){
+    const result=rows.slice();
+    for(let i=result.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));[result[i],result[j]]=[result[j],result[i]];
+    }
+    return result;
+  }
+  const randomCell=shuffle(Object.keys(cells))[0], cell=assigned||randomCell;
+  if(!Object.hasOwn(cells,cell))throw Error('Unrecognized counterbalance assignment.');
+  const {lexicalFirst,side}=cells[cell];
+  const training=shuffle(ids);
+  const events=shuffle(ids.flatMap(id=>kinds.map(kind=>({id,kind}))));
+  const screens=[{phase:'consent'},{phase:'instructions'}];
+  for(const [index,id] of training.entries()){
+    const first=lexicalFirst.includes(id)?'lexical':'periphrastic';
+    const other=first==='lexical'?'periphrastic':'lexical';
+    const forms=['inchoative',first,other];
+    screens.push({phase:'training',scenario:id,training_position:index+1,first_causative:first,
+      sentence_order:forms.join('|'),sentences:forms.map(k=>sentences(cases[id])[k]).join('|'),
+      media:id+'_training_'+first+'.mp4'});
+  }
+  screens.push({phase:'test_instructions'});
+  for(const [index,{id,kind}] of events.entries()){
+    const base={scenario:id,event_type:kind,event_position:index+1};
+    screens.push({...base,phase:'test_story',media:id+'_'+kind+'.mp4'});
+    const prompts=shuffle(['lexical','periphrastic']);
+    prompts.forEach((form,i)=>screens.push({...base,phase:'test_question',prompt_type:form,
+      prompt_position:i+1,prompt_text:question(cases[id],form)}));
+  }
+  screens.push({phase:'demographics'});
+  return {cell,side,training,events,lexicalFirst,screens};
+}
