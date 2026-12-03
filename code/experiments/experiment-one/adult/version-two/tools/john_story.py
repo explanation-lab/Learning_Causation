@@ -25,17 +25,24 @@ def john(d,kind):
         nodes(pic,'p:nvPicPr/p:cNvPr')[0].set('name',key)
 
     if kind=='training':
-        for i,text in {2:'Look at the stick.',3:'The stick is whole.',4:'John holds the stick in his hands.',
-                5:'Let’s see what happens.',7:'John bends the stick with his hands.',8:'Look! The stick broke!',
-                9:'John broke the stick!',10:'John caused the stick to break!'}.items():
+        d.insert_before(7,(11,12,13))
+        poses={11:'bend-1',12:'bend-2',13:'bend-3',7:'bend',8:'snap',9:'snap',10:'snap'}
+        for f in (ROOT/'assets/art/john').glob('*.png'):
+            data=f.read_bytes()
+            key=hashlib.sha1(data).hexdigest()[:8]
+            name='ppt/media/john-'+f.name
+            d.files[name]=data
+            d.media[key]=name
+            props[f.stem]=key
+        lines={2:'Look at the stick.',3:'The stick is whole.',4:'John holds the stick in his hands.',
+               5:'Let’s see what happens.',7:'John bends the stick with his hands.',8:'Look! The stick broke!',
+               9:'John broke the stick!',10:'John caused the stick to break!'}
+        for i in (11,12,13):
+            lines[i]=lines[7]
+        for i,text in lines.items():
             d.clear_pictures(i)
             set_caption(d.slides[i],text)
-            if i>=8:
-                prop(i,'held-half',(470,262,220,100))
-                prop(i,'released-half',(487,389,220,100))
-            else:
-                prop(i,'bent' if i==7 else 'whole',(470,262,220,100))
-            d.add(i,lean,(330,45,300,399))
+            prop(i,poses.get(i,'grip'),(330,45,568*399/702,399))
         return
     captions={
         'indirect':{2:'Look at the stick.',3:'Look at the toy truck.',4:'Let’s see what happens.',

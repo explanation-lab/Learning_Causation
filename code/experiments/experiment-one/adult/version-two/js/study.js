@@ -1,9 +1,10 @@
-import {cases,upper} from './stories.js';
+import {cases} from './stories.js';
 import {version,cells,design} from './design.js';
 import {consent,demographics,DEMOGRAPHIC_FIELDS} from './forms.js';
+import {openReviewer,reviewParams} from './reviewer.js';
 const root=document.querySelector('#study');
-const params=new URLSearchParams(location.search);
-const review=params.get('researcher')==='1';
+const params=reviewParams();
+const review=!params.has('study')&&(document.body.hasAttribute('data-reviewer')||params.get('researcher')==='1');
 const reviewBlock=review && params.get('block')==='popping';
 const online=!!params.get('study')&&!review;
 const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,13 +13,6 @@ const button=(label,id,style='btn')=>`<button type="button" class="${style}" id=
 const skip=label=>button(label,'skip','linkbtn');
 const find=(el,sel)=>el.querySelector(sel);
 let lab, js, plan, seed, active=0, session, storageKey, prior, declined=false;
-function header(s){
-  const item=s.scenario?upper(s.scenario)+' · ':'';
-  if(s.phase==='training')return item+'training ('+s.first_causative+' first)';
-  if(s.phase==='test_question')return item+s.event_type+' · '+s.prompt_type+' question';
-  if(s.phase==='test_story')return item+s.event_type+' story';
-  return upper(s.phase.replaceAll('_',' '));
-}
 function download(){
   const url=URL.createObjectURL(new Blob([js.data.get().csv()],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='causation-adult-v2-'+session+'.csv';
@@ -60,15 +54,18 @@ class StudyScreen {
   constructor(engine){this.engine=engine;}
   trial(el,t){
     const {screen:s,index}=t;active=index;
-    let finished=false,timer;const t0=performance.now();
+    let finished=false,timer,localMovie;const t0=performance.now();
+    this.leave=()=>{
+      finished=true;clearTimeout(timer);el.querySelector('video')?.pause();
+      if(localMovie)URL.revokeObjectURL(localMovie);
+    };
     const finish=(data={})=>{
       if(finished)return;finished=true;clearTimeout(timer);
       el.querySelector('video')?.pause();
       this.engine.finishTrial({screen_position:index+1,rt:Math.round(performance.now()-t0),...data});
     };
-    if(review)document.querySelector('#jump').value=String(index);
     if(s.phase==='consent'){
-      el.innerHTML=page(consent+'<div class="actions">'+button('I agree','agree')+button('I do not agree','decline','btn secondary')+'</div>');
+      el.innerHTML='<div class="consent-page"><div class="consent-card">'+consent+'</div><div class="actions">'+button('I agree','agree')+button('I do not agree','decline','btn secondary')+'</div></div>';
       find(el,'#agree').onclick=()=>finish({consent:true});
       find(el,'#decline').onclick=()=>{declined=true;this.engine.abortExperiment('');};
     } else if(s.phase==='instructions'){
@@ -84,9 +81,25 @@ class StudyScreen {
         msg.innerHTML=message+' '+button(reload?'Reload story':'Play story','play','btn secondary');
         find(msg,'button').onclick=()=>{msg.replaceChildren();if(reload)video.load();play();};
       }
-      function play(){video.play().catch(()=>{if(!video.error&&!finished)retry('',false);});}
+      function play(){video.play().catch(error=>{if(error.name!=='AbortError'&&!video.error&&!finished)retry('',false);});}
       video.onerror=()=>retry('The story could not load.',true);
-      video.src='assets/video/'+s.media;play();
+      const src='assets/video/'+s.media;
+      async function load(){
+        if(review && location.protocol!=='file:'){
+          // Local preview servers often omit byte ranges. A short clip in memory
+          // stays seekable for the reviewer's slider and saved timestamps.
+          try{
+            const response=await fetch(src);
+            if(!response.ok)throw Error(response.statusText);
+            const blob=await response.blob();
+            if(finished)return;
+            localMovie=URL.createObjectURL(blob);
+          }catch{ /* The player's reload control also works with the direct URL. */ }
+        }
+        if(finished)return;
+        video.src=localMovie||src;play();
+      }
+      load();
     } else if(s.phase==='test_question'){
       const c=cases[s.scenario];
       const options=plan.side==='left'?['person','object']:['object','person'];
@@ -109,15 +122,6 @@ class StudyScreen {
     }
     window.scrollTo(0,0);el.scrollTop=0;
   }
-}
-function previewBar(){
-  const bar=document.createElement('details');bar.id='review';
-  bar.innerHTML='<summary>Researcher preview</summary><label>Jump to screen <select id="jump">'+plan.screens.map((s,i)=>'<option value="'+i+'">'+(i+1)+'. '+header(s)+'</option>').join('')+'</select></label> '+button('Go','go','linkbtn')+' <a href="index.html">Setup</a>';
-  document.body.append(bar);
-  bar.querySelector('#go').onclick=()=>{
-    const url=new URL(location.href);url.searchParams.set('start',bar.querySelector('#jump').value);
-    url.searchParams.set('seed',seed);url.searchParams.set('condition',plan.cell);location.assign(url);
-  };
 }
 async function start(){
   if(online){
@@ -143,7 +147,27 @@ async function start(){
     run_mode:review?'researcher':online?lab.launch.mode:'standalone',seed,condition:plan.cell,person_side:plan.side,
     lexical_first_cases:plan.lexicalFirst.join('|'),training_order:plan.training.join('|'),event_order:plan.events.map(e=>e.id+'_'+e.kind).join('|')});
   if(prior?.rows)for(const row of prior.rows)js.data.get().push(row);
-  if(review)previewBar();
+  if(review){
+    let current;
+    openReviewer({seed,begin:plan.cell,makePlan:cell=>{
+      plan=design(seed,cell);
+      if(reviewBlock)plan.screens=plan.screens.filter(s=>!s.scenario||s.scenario==='popping');
+      plan.screens.push({phase:'debrief'});
+      return plan;
+    },show:(s,index,next,end)=>{
+      current?.leave();
+      current=null;
+      if(s.phase==='debrief'){showEnd();return null;}
+      declined=false;
+      current=new StudyScreen({finishTrial:data=>{
+        js.data.get().push({run_mode:'researcher',study_version:version,session_id:session,seed,condition:plan.cell,...s,...data});
+        next();
+      },abortExperiment:end});
+      current.trial(root,{screen:s,index});
+      return root.querySelector('video');
+    }});
+    return;
+  }
   if(startAt>=plan.screens.length){showEnd();return;}
   await js.run(plan.screens.slice(startAt).map((s,i)=>({type:StudyScreen,screen:s,index:i+startAt,data:{...s}})));
 }

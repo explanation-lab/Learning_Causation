@@ -1,9 +1,10 @@
 """Edit the team's original PowerPoints in place in memory, then render their slides.
-Run with Python, lxml, Pillow, LibreOffice, Poppler and FFmpeg. No character is redrawn.
+Run with Python, lxml, Pillow, LibreOffice, Poppler and FFmpeg.
 """
 import argparse
 import copy
 import hashlib
+import io
 import itertools
 import os
 import posixpath
@@ -14,7 +15,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 from lxml import etree as ET
-from original_frames import english, refs, participant_frame
+from PIL import Image
+from original_frames import english, refs, participant_frame, clear_training_ball
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parents[1] / 'slides'
@@ -78,6 +80,10 @@ class Deck:
         for pic in nodes(self.slides[i],'//p:pic'):
             pic.getparent().remove(pic)
 
+    def remove_picture(self,i,key):
+        pic, = [p for p in nodes(self.slides[i],'//p:pic') if self.key(i,p)==key]
+        pic.getparent().remove(pic)
+
     def add(self,i,key,box,template=None):
         # Reuse the original picture node including its crop. Only its relationship,
         # position and per-slide shape ID need to change.
@@ -121,8 +127,41 @@ class Deck:
             for name,data in self.files.items():
                 z.writestr(name,data)
 
+    def insert_before(self,source,indices):
+        """Duplicate a slide as editable, ordered keyframes before the source."""
+        pres=ET.fromstring(self.files['ppt/presentation.xml'])
+        rels=ET.fromstring(self.files['ppt/_rels/presentation.xml.rels'])
+        types=ET.fromstring(self.files['[Content_Types].xml'])
+        target=f'slides/slide{source}.xml'
+        rel=next(r for r in rels if r.get('Target')==target)
+        rid='{'+NS['r']+'}id'
+        entry=next(s for s in nodes(pres,'p:sldIdLst/p:sldId') if s.get(rid)==rel.get('Id'))
+        override=next(t for t in types if t.get('PartName')=='/ppt/'+target)
+        highest=max(int(s.get('id')) for s in nodes(pres,'p:sldIdLst/p:sldId'))
+        for offset,i in enumerate(indices,1):
+            self.slides[i]=copy.deepcopy(self.slides[source])
+            self.rels[i]=copy.deepcopy(self.rels[source])
+            name=f'slides/slide{i}.xml'
+            link=copy.deepcopy(rel)
+            link.set('Id',f'rIdKeyframe{i}')
+            link.set('Target',name)
+            rels.append(link)
+            slide=copy.deepcopy(entry)
+            slide.set(rid,link.get('Id'))
+            slide.set('id',str(highest+offset))
+            entry.addprevious(slide)
+            item=copy.deepcopy(override)
+            item.set('PartName','/ppt/'+name)
+            types.append(item)
+        for name,xml in [('ppt/presentation.xml',pres),('ppt/_rels/presentation.xml.rels',rels),('[Content_Types].xml',types)]:
+            self.files[name]=ET.tostring(xml,encoding='UTF-8',xml_declaration=True)
+
 def rebecca(d,kind):
-    if kind in ('training','uninvolved'):
+    if kind=='training':
+        for i in (4,5):
+            d.remove_picture(i,'c14163db')
+        return
+    if kind=='uninvolved':
         return
     # Her original, intact right-looking pose and the existing tabletop stay fixed.
     # The pencil sits against her right hand for the push. In omission its eraser
@@ -172,6 +211,8 @@ def ike(d):
             set_caption(d.slides[i],'He does not stop the rolling pin.')
     for i in (25,40,54):
         set_caption(d.slides[i],'Look at the egg now.')
+    for i in (13,14,27,28,42,43,44):
+        d.remove_picture(i,'81531f9e')
 
 def nina(d):
     lines={7:'Look! The tower toppled!',8:'Nina toppled the tower!',9:'Nina caused the tower to topple!',
@@ -180,6 +221,19 @@ def nina(d):
     lines.update({i:'Look at the tower now.' for i in (18,27,45)})
     for i,line in lines.items():
         set_caption(d.slides[i],line)
+    for i in range(4,10):
+        pic, = nodes(d.slides[i],'//p:pic')
+        source=d.media[d.key(i,pic)]
+        name=source.rsplit('.',1)[0]+'-without-ball.png'
+        if name not in d.files:
+            artwork=Image.open(io.BytesIO(d.files[source])).convert('RGB')
+            clear_training_ball(artwork,i)
+            out=io.BytesIO()
+            artwork.save(out,format='PNG')
+            d.files[name]=out.getvalue()
+        rid=nodes(pic,'.//a:blip/@r:embed')[0]
+        rel=next(r for r in d.rels[i] if r.get('Id')==rid)
+        rel.set('Target',posixpath.relpath(name,'ppt/slides'))
 
 def durations(lines,end_hold):
     # Same timing rule as the archived adult build. Use the original caption groups
@@ -218,8 +272,10 @@ def encode(frames,seconds,output,folder,count):
     subprocess.run([os.getenv('FFMPEG','ffmpeg'),'-y','-loglevel','error','-f','concat','-safe','0','-i',str(concat),
         '-vf','fps=30,format=yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','20','-frames:v',str(count),'-movflags','+faststart',str(output)],check=True)
 
-def build(case,work):
+def build(case,work,kinds=None):
     for deck_kind in (('combined',) if case in ('falling','cracking') else ('training',*KINDS)):
+        if kinds and deck_kind!='combined' and deck_kind not in kinds:
+            continue
         if case=='falling':
             file=SOURCE/'falling/Causal Verb Block Study.pptx'
         elif case=='cracking':
@@ -229,6 +285,7 @@ def build(case,work):
             file=next((SOURCE/case/'Dec 1').glob(f'* - {label}.pptx'))
         d=Deck(file)
         old={i:caption(slide) for i,slide in d.slides.items()}
+        source_visible=[i for i in sorted(d.slides) if d.slides[i].get('show')!='0']
         if case=='popping': rebecca(d,deck_kind)
         elif case=='cracking': ike(d)
         elif case=='falling': nina(d)
@@ -240,10 +297,18 @@ def build(case,work):
         elif case=='cracking':
             seq={'training':list(range(2,12)), 'indirect':list(range(13,26)), 'omission':list(range(27,41)), 'uninvolved':list(range(42,55))}
         else:
-            seq={deck_kind:[i for i in sorted(d.slides) if d.slides[i].get('show')!='0']}
-        visible=sorted(set(itertools.chain.from_iterable(seq.values())))
+            seq={deck_kind:source_visible}
+        archive_seq=seq.copy()
+        if case in ('falling','popping') and 'training' in seq:
+            object_intro=3 if case=='falling' else 4
+            seq['training']=[i for i in seq['training'] if i!=object_intro]
+        john_training=case=='breaking' and deck_kind=='training'
+        if john_training:
+            pos=source_visible.index(7)
+            seq['training']=source_visible[:pos]+[11,12,13]+source_visible[pos:]
+        visible=list(itertools.chain.from_iterable(seq.values()))
         path=SLIDES/(case+'.pptx') if deck_kind=='combined' else SLIDES/case/(deck_kind+'.pptx')
-        untouched=case=='popping' and deck_kind in ('training','uninvolved')
+        untouched=case=='popping' and deck_kind=='uninvolved'
         if untouched:
             path.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(file,path)
@@ -252,7 +317,18 @@ def build(case,work):
         folder=work/case/deck_kind
         frames=render_archive(path,visible,folder)
         for kind,nums in seq.items():
-            original=refs(case,kind,nums,old,ROOT.parent/'version-one/assets/video',durations)
+            if kinds and kind not in kinds:
+                continue
+            original=refs(case,kind,archive_seq[kind],old,ROOT.parent/'version-one/assets/video',durations)
+            if john_training:
+                for i in (11,12,13):
+                    original[i]=original[7]
+            if case=='popping' and kind=='training':
+                # Same shot before the pencil entered, paired with the transition caption band.
+                clean,ref=original[3][0],original[5][0].copy()
+                scene=(0,0,ref.width,round(ref.height*.80))
+                ref.paste(clean.crop(scene),scene)
+                original[5]=(ref,original[5][1])
             movie_frames={i:participant_frame(folder,case,kind,i,frames[i],original[i],caption(d.slides[i])) for i in nums}
             variants=['lexical','periphrastic'] if kind=='training' else [None]
             for first in variants:
@@ -262,12 +338,15 @@ def build(case,work):
                 if untouched and kind=='uninvolved':
                     shutil.copyfile(ROOT.parent/'version-one/assets/video'/title,output)
                     continue
-                timing=[english(old[i]) for i in order]
-                seconds=durations(timing,3 if first else 2.5)
+                timed_order=[i for i in order if i in old]
+                seconds=durations([english(old[i]) for i in timed_order],3 if first else 2.5)
+                if john_training:
+                    pos=timed_order.index(7)
+                    seconds[pos:pos+1]=[.40,.32,.32,seconds[pos]-1.04]
                 count=round(30*sum(seconds)) if first else frame_count(ROOT.parent/'version-one/assets/video'/title)
                 encode([movie_frames[i] for i in order],seconds,output,folder,count)
             print(case,kind,flush=True)
-    if case=='breaking':
+    if case=='breaking' and not kinds:
         from john_story import answers
         answers(ROOT)
 
@@ -275,7 +354,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('cases',nargs='*',default=['popping','cracking','falling','breaking'])
     parser.add_argument('--work',type=Path,help='Keep rendered slides for frame inspection.')
+    parser.add_argument('--kinds',nargs='+',choices=('training',*KINDS),help='Encode only the specified clips.')
     args=parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
         for case in args.cases:
-            build(case,(args.work or Path(temp)).resolve())
+            build(case,(args.work or Path(temp)).resolve(),args.kinds)

@@ -1,6 +1,8 @@
 # Adult pilot, version two
 
-From the parent `adult` directory, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the study menu](http://127.0.0.1:8000/version-two/). This also serves the original clips for the side-by-side review. The checked-in study runs without a build. It includes jsPsych 8.2.1, videos and response pictures locally. The standalone route offers a CSV download. The researcher route supports a seed, an assignment and jumping to any screen.
+The [portable reviewer](../../../../../docs/adult-pilot-review.zip) can be shared with a collaborator. Extract the ZIP and open its `index.html` in a browser. The four cases, their movies, and their response pictures are included. The reviewer opens at consent and provides case, version, screen, playback and navigation controls.
+
+To use the checkout, start `python3 -m http.server 8000 --bind 127.0.0.1` in the parent `adult` directory and open [the reviewer](http://127.0.0.1:8000/version-two/). The [standalone participant route](study.html) offers a CSV download. Study Console links with an assignment open the participant procedure directly.
 
 ## Procedure
 
@@ -13,20 +15,21 @@ Participants choose “I agree” or “I do not agree”. After instructions, e
 | Falling | Nina | Ball | A block tower topples |
 | Popping | Rebecca | Pencil | A balloon pops |
 
-Each case has an indirect, omission and uninvolved event. Each event ends with both question forms in random order. The 24 questions use two buttons. The person stays on the same response side throughout a session. The participant may skip a video, question or the optional demographics. The lab consent and demographic items were adapted from the [Teleology adult pilot](https://github.com/explanation-lab/teleology/tree/codex/teleology-adult-pilot-40). The consent reflects this procedure and refers to the recruiting listing for compensation.
+The moving object first appears at test, when its caption names it. Each case has an indirect, omission and uninvolved event. Each event ends with both question forms in random order. The 24 questions use two buttons. The person stays on the same response side throughout a session. The participant may skip a video, question or the optional demographics. The lab consent and demographic items were adapted from the [Teleology adult pilot](https://github.com/explanation-lab/teleology/tree/codex/teleology-adult-pilot-40). The consent reflects this procedure and refers to the recruiting listing for compensation.
 
 ## Slide and movie sources
 
 The [PowerPoint files](assets/slides) are edited copies of the team’s [original decks](../../slides). Use the [review page](compare.html) to play the original and revised clips together at normal speed. [Rebecca’s block](study.html?researcher=1&block=popping&seed=7) includes consent, training, three test events and six questions. The participant link always runs all four blocks.
 
 - Breaking and popping each have four decks in their own subdirectory. Each training deck has both possible final sentences. The movie build swaps the final two outcome slides for the counterbalanced order.
-- Cracking and falling retain the original combined decks. Only the pilot’s training and three test segments are visible. John’s truck, log and sticks are transparent props. Each character uses a whole original picture.
+- Cracking and falling retain the original combined decks. Only the pilot’s training and three test segments are visible. John’s truck, log and sticks are transparent props. John’s direct-action training uses registered grip, bend and snap poses. The arm and stick artwork changes across the movement while his original face and lower legs stay fixed.
 - The choice pictures for Ike, Nina and Rebecca are the exact archived JPEGs. John’s choice pictures retain the original person and replace the red ball with the toy truck.
 
 The participant movies are checked in under [assets/video](assets/video). To reproduce them from the team’s sources, run from this directory:
 
 ```sh
 node tools/check-design.mjs
+python3 tools/package_review.py ../../../../../docs/adult-pilot-review.zip
 python3 tools/build_media.py
 python3 tools/build_media.py popping --work /tmp/popping-frame-review
 ```

@@ -13,6 +13,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:3%;margin-top:12px}.ans{border:3px solid #315f88;border-radius:14px;background:#fff;color:#243240;font-weight:600;font-size:clamp(18px,3vh,30px);padding:9px 7px}
 .ans:hover:enabled,.ans:focus-visible{background:#dbe8f5;border-color:#244a6b;box-shadow:0 0 0 3px #ccdeee}
 fieldset{margin:1.2em 0;padding:14px 18px;border:1px solid #bac5ce;border-radius:8px}legend{font-weight:650;padding:0 .3em}.demographic-options label{display:block;margin:4px 0}input,select{font:inherit}input[type=number]{width:6em;padding:.3em}.note{color:#526273;font-size:.9rem}
-#review{position:fixed;right:8px;top:8px;background:#fff;border:1px solid #aab8c2;border-radius:8px;z-index:10;padding:6px;font-size:14px;max-width:calc(100vw - 16px)}#review select{max-width:min(410px,76vw)}#review summary{cursor:pointer}#review .actions{margin:.4em 0}
-.media-message{margin:0;text-align:center}.menu section{padding:12px 0;border-top:1px solid #d3dce3}.menu label{display:block;margin:10px 0}.menu select,.menu input{max-width:100%}.menu ul{padding-left:1.25em}
-@media(max-height:450px){.answers{width:min(78vw,calc((100svh - 110px)*1.7857))}.stage{gap:2px}.btnrow{margin-top:3px}.ans{padding:2px}.movie{width:min(90vw,calc((100svh - 54px)*1.7857))}}
+.media-message{margin:0;text-align:center}@media(max-height:450px){.answers{width:min(78vw,calc((100svh - 110px)*1.7857))}.stage{gap:2px}.btnrow{margin-top:3px}.ans{padding:2px}.movie{width:min(90vw,calc((100svh - 54px)*1.7857))}}
+
+/* The lab's light-blue consent sheet sits on the study's white page. */
+.consent-page{min-height:100svh;background:#fff;padding:clamp(16px,4vw,42px)}
+.consent-card{max-width:770px;margin:0 auto;padding:clamp(20px,3.5vw,38px);background:#b8d4e8;border:2px solid #477795;border-radius:18px;color:#203344;font:16px/1.6 "Helvetica Neue",Arial,sans-serif}
+.consent-card h2{margin:0 0 1rem;text-align:center;font:700 21px/1.25 system-ui,sans-serif}
+.consent-page .actions{margin:1.4rem 0 0}.consent-card a{color:#16466b}
+[hidden]{display:none!important}
+
+/* Compact controls from the wagon reviewer. Reserve space so the panel cannot
+   cover an object in a story, a caption, or the consent choices. */
+body.reviewing{display:grid;grid-template-columns:minmax(0,1fr) 356px;align-items:start}
+.reviewing #study{min-width:0}
+.reviewing .movie,.reviewing .answers{max-width:100%}
+#review-panel{grid-column:2;position:sticky;top:12px;margin:12px 12px 0 0;background:#fff;color:#193f50;border:1px solid #b4c5ca;border-radius:12px;box-shadow:0 3px 14px #14334526;font:14px/1.3 system-ui,sans-serif;z-index:8;max-height:calc(100dvh - 24px);overflow:auto}
+#review-panel header,.review-actions,#review-playback{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#review-panel header{padding:8px 9px 8px 12px}#review-panel strong{font-size:15px}
+#review-tools{border-top:1px solid #dde6e6;padding:10px 12px 12px;display:grid;gap:8px}
+#review-tools label{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;align-items:center}
+#review-panel select,#review-panel button{color:#16455b;background:#fff;border:1px solid #b1c6cf;border-radius:6px;font:inherit}
+#review-panel select{width:100%;padding:5px 3px}
+#review-panel button{min-height:30px;padding:4px 7px;font-weight:650}
+#review-panel button:hover:enabled{background:#edf5f6}
+#review-playback{border-top:1px solid #dde6e6;padding-top:7px}
+#review-time{min-width:38px;width:100%;accent-color:#276578}
+#review-clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.controls-hidden{display:block}
+.controls-hidden #review-panel{position:fixed;top:4px;right:0;width:auto}
+@media(max-width:830px){
+  body.reviewing{display:flex;flex-direction:column}
+  .reviewing #study{width:100%}
+  #review-panel,.controls-hidden #review-panel{order:-1;position:relative;top:auto;right:auto;align-self:flex-end;width:min(calc(100% - 16px),344px);margin:8px 8px 0}
+  .reviewing .stage{min-height:60svh}
+}
+@media(pointer:coarse){#review-panel button,#review-panel select{min-height:44px}}

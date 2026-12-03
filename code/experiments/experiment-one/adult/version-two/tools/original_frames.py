@@ -2,7 +2,21 @@
 import io
 import os
 import subprocess
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+def clear_training_ball(image,i):
+    # The ball is baked into Nina's stills. Copy the neighboring floor at the
+    # same height, feathering only the outside of the patch to retain its texture.
+    w,h=image.size
+    left,right=(.487,.572) if i==4 else (.297,.385)
+    x0,x1=round(left*w),round(right*w)
+    y0,y1=round(.683*h),round(.822*h)
+    offset=round(.094*w)
+    patch=image.crop((x0-offset,y0,x1-offset,y1))
+    mask=Image.new('L',patch.size)
+    inset=max(2,round(.003*w))
+    ImageDraw.Draw(mask).rectangle((inset,inset,patch.width-inset,patch.height-inset),fill=255)
+    image.paste(patch,(x0,y0),mask.filter(ImageFilter.GaussianBlur(inset/2)))
 
 def still(movie,when):
     data=subprocess.check_output([os.getenv('FFMPEG','ffmpeg'),'-loglevel','error','-ss',str(when),
@@ -50,6 +64,13 @@ def participant_frame(root,case,kind,i,rendered,reference,new_caption):
     ref,old_caption=reference
     w,h=ref.size
     img=ref.copy() if original_art(case,kind,i) else Image.open(rendered).convert('RGB')
+    if case=='falling' and kind=='training' and 4<=i<=9:
+        clear_training_ball(img,i)
+    if case=='cracking' and i in (13,14,42,43,44):
+        # Replace only the small area of tabletop beneath the original pin.
+        center=.451 if kind=='indirect' else .380
+        box=(round((center-.061)*w),round(.435*h),round((center+.061)*w),round(.551*h))
+        img.paste(Image.open(rendered).convert('RGB').crop(box),box)
     samples=[int(w*p) for p in (.085,.12,.88,.915)]
     white=[y for y in range(int(.78*h),h) if sum(min(ref.getpixel((x,y)))>=248 for x in samples)>=3]
     if not white: raise ValueError(f'Cannot locate caption band in {case}/{kind}/{i}')
