@@ -166,6 +166,18 @@ def rebecca(d,kind):
             d.remove_picture(i,'c14163db')
         return
     if kind=='uninvolved':
+        # The original close-up introduces Rebecca. All the tabletop shots use
+        # the same registered reading pose, including the moment of impact.
+        art='ppt/media/rebecca-reading.png'
+        d.files[art]=(ROOT/'assets/art/rebecca-reading.png').read_bytes()
+        poses={'978da8c7','c620df7f','1687352a'}
+        for i,slide in d.slides.items():
+            for pic in nodes(slide,'//p:pic'):
+                if d.key(i,pic) in poses:
+                    rid=nodes(pic,'.//a:blip/@r:embed')[0]
+                    rel=next(r for r in d.rels[i] if r.get('Id')==rid)
+                    rel.set('Target',posixpath.relpath(art,'ppt/slides'))
+                    nodes(pic,'p:nvPicPr/p:cNvPr')[0].set('descr','Rebecca reading an open book')
         return
     # Her original, intact right-looking pose and the existing tabletop stay fixed.
     # The pencil sits against her right hand for the push. In omission its eraser

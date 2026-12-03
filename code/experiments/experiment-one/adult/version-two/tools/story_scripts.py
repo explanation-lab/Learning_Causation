@@ -24,8 +24,8 @@ STORIES = {
     'falling': Story('Nina', 'She', 'ball', 'tower', 'topple', 'topples', 'toppled',
                      'Nina pushes the tower.', 'Nina is coloring.', 'Nina is still coloring.'),
     'popping': Story('Rebecca', 'She', 'pencil', 'balloon', 'pop', 'pops', 'popped',
-                     'Rebecca squeezes the balloon.', 'Rebecca is looking to the side.',
-                     'Rebecca is still looking to the side.'),
+                     'Rebecca squeezes the balloon.', 'Rebecca is reading a book.',
+                     'Rebecca is still reading.'),
 }
 
 

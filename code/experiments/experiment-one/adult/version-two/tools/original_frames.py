@@ -64,6 +64,11 @@ def participant_frame(root,case,kind,i,rendered,reference,new_caption,slide_numb
     ref,old_caption=reference
     w,h=ref.size
     img=ref.copy() if original_art(case,kind,i) else Image.open(rendered).convert('RGB')
+    if case=='popping' and kind=='uninvolved' and i>=3:
+        # Copy only the seated character from the edited deck. The pencil,
+        # balloon and their motion come from the team's archived movie.
+        box=(round(.114*w),0,round(.432*w),round(.706*h))
+        img.paste(Image.open(rendered).convert('RGB').crop(box),box)
     if case=='falling' and kind=='training' and 4<=i<=9:
         clear_training_ball(img,i)
     if case=='cracking' and i in (13,14,42,43,44):
