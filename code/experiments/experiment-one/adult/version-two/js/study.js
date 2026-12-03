@@ -19,7 +19,7 @@ const button=(label,id,style='btn')=>`<button type="button" class="${style}" id=
 const find=(el,sel)=>el.querySelector(sel);
 let lab, js, plan, seed, active=0, session, storageKey, prior, declined=false;
 function showProgress(completed){
-  const total=plan.screens.length-(plan.screens.at(-1).phase==='debrief'?1:0);
+  const total=plan.screens.length;
   const bar=progress.querySelector('progress');
   bar.max=total;bar.value=completed??total;
   progress.querySelector('span').textContent=Math.round(100*bar.position)+'%';
@@ -37,13 +37,14 @@ function checkpoint(next,receipt=null){
 function showEnd(){
   if(declined){progress.hidden=true;root.innerHTML=page('<h1>Thank you</h1><p>You may now close this window.</p>');return;}
   showProgress();
-  root.innerHTML=page('<h1>Thank you for taking part</h1><p>We are studying how English speakers use different ways of describing the same event. For example, do people give the same answer to “Which one toppled the tower?” and “Which one caused the tower to topple?”</p>'+
-    '<p>In the examples, each person acted directly on an object. In the later stories, the person set something in motion, watched an event happen without intervening, or was busy doing something else. We will compare choices across these situations. This helps us design a study about how children learn causal verbs.</p>'+
-    '<p>If you have questions about the study, please contact the Explanation Lab at <a href="mailto:sbn44@cornell.edu">sbn44@cornell.edu</a>.</p>'+
+  root.innerHTML=page('<h1>Study complete</h1>'+
     '<p id="status" role="status"></p><div class="actions">'+button('Download data (CSV)','download','btn secondary')+'<span id="finish"></span></div>');
   document.querySelector('#download').onclick=download;
   const status=document.querySelector('#status'), action=document.querySelector('#finish');
-  if(!online){status.textContent=review?'Researcher preview. You can download the preview data.':'You can download a copy of this session. This standalone link saves data by download.';return;}
+  if(!online){
+    if(!review)status.textContent='Download a copy to save this session.';
+    return;
+  }
   function saved(receipt){
     status.textContent='Your responses were saved. Receipt: '+receipt.id;
     if(receipt.redirectUrl&&lab.launch.mode==='production'){
@@ -180,17 +181,14 @@ async function start(){
     openReviewer({seed,begin:plan.cell,makePlan:cell=>{
       plan=design(seed,cell);
       if(reviewBlock)plan.screens=plan.screens.filter(s=>!s.scenario||s.scenario==='popping');
-      plan.screens.push({phase:'debrief'});
       return plan;
-    },show:(s,index,next,end)=>{
+    },show:(s,index,next)=>{
       current?.leave();
-      current=null;
-      if(s.phase==='debrief'){showEnd();return null;}
       declined=false;
       current=new StudyScreen({finishTrial:data=>{
         js.data.get().push({run_mode:'researcher',study_version:version,session_id:session,seed,condition:plan.cell,...s,...data});
-        next();
-      },abortExperiment:end});
+        if(index===plan.screens.length-1)showEnd();else next();
+      },abortExperiment:showEnd});
       current.trial(root,{screen:s,index});
       return root.querySelector('video');
     }});

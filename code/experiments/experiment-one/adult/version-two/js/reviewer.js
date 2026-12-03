@@ -83,7 +83,7 @@ export function openReviewer({seed,makePlan,show,begin}){
     get('forward').disabled=current===plan.screens.length-1;
     get('review-playback').hidden=!s.media;
     if(method)save(method,at,paused);
-    movie=show(s,current,()=>{if(ticket===revision)go(current+1);},()=>{if(ticket===revision)go(plan.screens.length-1);});
+    movie=show(s,current,()=>{if(ticket===revision)go(current+1);});
     if(movie){
       const video=movie;
       const restore=()=>{
