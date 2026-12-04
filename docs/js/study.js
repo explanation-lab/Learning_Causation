@@ -108,7 +108,8 @@
         }
         function play(){video.play().catch(error=>{if(error.name!=='AbortError'&&!video.error&&!finished)retry('',false);});}
         video.onerror=()=>retry('The story could not load.',true);
-        const src='assets/video/'+s.media;
+        const src=new URL('assets/video/'+s.media,document.baseURI);
+        if(src.protocol!=='file:')src.searchParams.set('v',version);
         async function load(){
           if(review && location.protocol!=='file:'){
             // Local preview servers often omit byte ranges. A short clip in memory
