@@ -69,16 +69,47 @@
     trial(el,t){
       const {screen:s,index}=t;active=index;
       showProgress(index);
-      let finished=false,timer,localMovie;const t0=performance.now();
+      let finished=false,localMovie,media;const t0=performance.now();
       this.leave=()=>{
-        finished=true;clearTimeout(timer);el.querySelector('video')?.pause();
-        if(localMovie)URL.revokeObjectURL(localMovie);
+        finished=true;media?.pause();
+        if(localMovie){URL.revokeObjectURL(localMovie);localMovie=null;}
       };
       const finish=(data={})=>{
-        if(finished)return;finished=true;clearTimeout(timer);
-        el.querySelector('video')?.pause();
+        if(finished)return;
+        this.leave();
         this.engine.finishTrial({screen_position:index+1,rt:Math.round(performance.now()-t0),...data});
       };
+      function mediaURL(path){
+        const url=new URL(path,document.baseURI);
+        if(url.protocol!=='file:')url.searchParams.set('v',version);
+        return url;
+      }
+      function playback(player,status,label){
+        media=player;
+        function offerPlay(reload){
+          if(finished)return;
+          status.hidden=false;
+          status.innerHTML=button((reload?'Reload ':'Play ')+label,'play','btn secondary');
+          find(status,'button').onclick=()=>{if(reload)player.load();play();};
+        }
+        function play(){
+          player.play().catch(error=>{
+            if(error.name!=='AbortError'&&!player.error)offerPlay(false);
+          });
+        }
+        player.onerror=()=>offerPlay(true);
+        player.onplaying=()=>{status.hidden=true;status.replaceChildren();};
+        return play;
+      }
+      function narrate(name,onEnd){
+        if(finished)return;
+        const audio=document.createElement('audio'),status=document.createElement('div');
+        status.className='media-message';status.setAttribute('role','status');status.hidden=true;
+        el.querySelector('section').append(audio,status);
+        const play=playback(audio,status,'narration');
+        if(onEnd)audio.onended=()=>{if(!finished)onEnd();};
+        audio.src=mediaURL('assets/audio/'+name+'.m4a');play();
+      }
       if(s.phase==='consent'){
         el.innerHTML='<div class="consent-page"><div class="consent-card">'+consent+'</div><div class="actions">'+button('I agree','agree')+button('I do not agree','decline','btn secondary')+'</div></div>';
         find(el,'#agree').onclick=()=>finish({consent:true});
@@ -86,30 +117,25 @@
       } else if(s.phase==='instructions'){
         el.innerHTML='<section class="page instructions"><h1>Instructions</h1>'+
           '<p>You’ll meet four different characters and watch several examples of what they do.</p>'+
-          '<p>After each scene, you’ll be asked questions about what you watched.</p>'+
+          '<p>After each scene, you’ll be asked about what you watched.</p>'+
           '<p>When you’re ready to begin, click Start.</p>'+
           '<div class="actions">'+button('Start','next')+'</div></section>';
         find(el,'#next').onclick=()=>{if(!review){try{document.documentElement.requestFullscreen?.().catch(()=>{});}catch{}}finish();};
+        narrate('instructions');
       } else if(s.phase==='story_intro'){
-        el.innerHTML='<section class="story-intro"><p>Next, you’ll watch three short stories. After each story, you’ll answer two questions.</p>'+button('Start story','start-story')+'</section>';
+        el.innerHTML='<section class="story-intro"><p>Next, you’ll watch three stories. After each story, you’ll answer two questions.</p>'+button('Start story','start-story')+'</section>';
         find(el,'#start-story').onclick=()=>finish();
+        narrate('story-intro');
       } else if(s.media){
-        el.innerHTML='<section class="stage" aria-label="'+(s.phase==='training'?'Example':'Story')+'"><div class="frame movie"><video muted playsinline preload="auto" aria-label="Captioned picture story"></video></div><div class="media-message" role="status"></div></section>';
+        el.innerHTML='<section class="stage" aria-label="'+(s.phase==='training'?'Example':'Story')+'"><div class="frame movie"><video playsinline preload="auto" aria-label="Narrated and captioned picture story"></video></div><div class="media-message" role="status" hidden></div></section>';
         const video=find(el,'video'),msg=find(el,'.media-message');
         if(!review){
           video.disablePictureInPicture=true;
           video.oncontextmenu=e=>e.preventDefault();
         }
         video.onended=()=>finish({skipped:false,played_seconds:Number(video.currentTime.toFixed(3)),media_duration:video.duration});
-        function retry(message,reload){
-          if(finished)return;
-          msg.innerHTML=message+' '+button(reload?'Reload story':'Play story','play','btn secondary');
-          find(msg,'button').onclick=()=>{msg.replaceChildren();if(reload)video.load();play();};
-        }
-        function play(){video.play().catch(error=>{if(error.name!=='AbortError'&&!video.error&&!finished)retry('',false);});}
-        video.onerror=()=>retry('The story could not load.',true);
-        const src=new URL('assets/video/'+s.media,document.baseURI);
-        if(src.protocol!=='file:')src.searchParams.set('v',version);
+        const play=playback(video,msg,'story');
+        const src=mediaURL('assets/video/'+s.media);
         async function load(){
           if(review && location.protocol!=='file:'){
             // Local preview servers often omit byte ranges. A short clip in memory
@@ -134,7 +160,9 @@
           options.map(e=>'<button disabled class="ans" data-entity="'+e+'">'+label(e)+'</button>').join('')+'</div></div></section>';
         const buttons=[...el.querySelectorAll('.ans')],image=el.querySelector('img');
         let start;
-        const ready=()=>{timer=setTimeout(()=>{start=performance.now();buttons.forEach(b=>b.disabled=false);},600);};
+        const ready=()=>narrate(s.scenario+'-'+s.prompt_type,()=>{
+          start=performance.now();buttons.forEach(b=>b.disabled=false);
+        });
         if(image.complete&&image.naturalWidth)ready();else image.onload=ready;
         image.onerror=()=>{image.alt='The response picture could not load.';const retry=document.createElement('button');retry.className='linkbtn';retry.textContent='Reload picture';retry.onclick=()=>{retry.remove();image.src=image.src;};image.parentElement.after(retry);};
         buttons.forEach((b,i)=>b.onclick=()=>finish({

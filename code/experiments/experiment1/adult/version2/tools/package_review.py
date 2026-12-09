@@ -13,6 +13,7 @@ def package(output):
         ROOT / 'vendor/jspsych-8.2.1.min.js',
         ROOT / 'vendor/jspsych-LICENSE.txt',
         *sorted((ROOT / 'js').glob('*.js')),
+        *sorted((ROOT / 'assets/audio').glob('*.m4a')),
         *sorted((ROOT / 'assets/img').glob('*.jpg')),
         *sorted((ROOT / 'assets/video').glob('*.mp4')),
     ]

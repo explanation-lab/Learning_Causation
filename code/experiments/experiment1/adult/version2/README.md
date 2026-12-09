@@ -21,7 +21,9 @@ The moving object first appears at test, when its caption names it. Each case ha
 
 The [editable PowerPoints](assets/slides) are grouped by case. Each of the four case folders contains `training.pptx`, `indirect.pptx`, `omission.pptx`, and `uninvolved.pptx`. The team’s [original PowerPoints](../../slides) are at the experiment level.
 
-The study plays the [movies](assets/video) at 30 frames per second and uses the [response pictures](assets/img). Each training has two movies for the two sentence orders. The PowerPoints include timed intermediate slides. In each test story the moving object travels steadily to its target, and the outcome begins on contact. The earlier [media build scripts](https://github.com/explanation-lab/Learning_Causation/tree/47f31b253c196f74a2334122b1325d84519d8ed6/code/experiments/experiment-one/adult/version-two/tools) document the original slide and movie preparation.
+The [movies](assets/video) contain recorded narration synchronized to their captions. Each training has two movies for the two sentence orders. The editable PowerPoints use the corresponding movie timings, with the lexical-first order for training. The moving object travels steadily to its target and the outcome begins on contact. The [response pictures](assets/img) accompany the questions. The earlier [media build scripts](https://github.com/explanation-lab/Learning_Causation/tree/47f31b253c196f74a2334122b1325d84519d8ed6/code/experiments/experiment-one/adult/version-two/tools) document the original slide and movie preparation.
+
+The [audio folder](assets/audio) contains the recording script, the numbered WAV takes, and the M4A files for instructions, story introductions, and questions. Each question plays after its picture loads. The response buttons activate and the response timer starts when the spoken question ends. A browser that requires a gesture for audio displays a play button. The consent and demographic forms are self-paced.
 
 To check the study design and rebuild the portable reviewer, run these commands from this folder.
 
