@@ -49,12 +49,18 @@
       status.textContent='Your responses were saved. Receipt: '+receipt.id;
       if(receipt.redirectUrl&&lab.launch.mode==='production'){
         const a=document.createElement('a');a.className='button';a.href=receipt.redirectUrl;a.textContent='Finish';action.replaceChildren(a);
+        window.location.assign(receipt.redirectUrl);
       }
     }
     async function save(){
       action.replaceChildren();status.textContent='Saving your responses…';
       try{
-        const result=await lab.submit(js.data.get(),{showRetryScreen:false,metadata:{experimentVersion:version},durationMs:js.getTotalTime()});
+        const trials=js.data.get().values().map(row=>({
+          ...row,trial_type:row.phase,
+          trial_role:row.phase==='demographics'?'demographic':row.phase==='test_question'?'response':'procedure',
+          ...(row.phase==='test_question'?{item_id:[row.scenario,row.event_type,row.prompt_type].join('_'),measure:row.prompt_type}:{}),
+        }));
+        const result=await lab.submit(trials,{showRetryScreen:false,metadata:{experimentVersion:version},durationMs:js.getTotalTime()});
         checkpoint(plan.screens.length,result);saved(result);
       }catch{
         status.textContent='Your responses could not be saved. Retry the save or download a copy.';
@@ -182,6 +188,8 @@
     }
   }
   async function start(){
+    if(document.body.hasAttribute('data-console-required')&&!online)
+      throw Error('Please use the participant link provided for this study.');
     if(online){
       const {createExplanationLabClient}=await import('../vendor/explanation-lab-client.js');
       lab=await createExplanationLabClient({experimentVersion:version});

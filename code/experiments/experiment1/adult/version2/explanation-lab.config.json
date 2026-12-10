@@ -48,5 +48,32 @@
     "gender",
     "race",
     "ethnicity"
-  ]
+  ],
+  "internalConditionCells": [
+    "breaking_indirect_lexical",
+    "breaking_indirect_periphrastic",
+    "breaking_omission_lexical",
+    "breaking_omission_periphrastic",
+    "breaking_uninvolved_lexical",
+    "breaking_uninvolved_periphrastic",
+    "cracking_indirect_lexical",
+    "cracking_indirect_periphrastic",
+    "cracking_omission_lexical",
+    "cracking_omission_periphrastic",
+    "cracking_uninvolved_lexical",
+    "cracking_uninvolved_periphrastic",
+    "falling_indirect_lexical",
+    "falling_indirect_periphrastic",
+    "falling_omission_lexical",
+    "falling_omission_periphrastic",
+    "falling_uninvolved_lexical",
+    "falling_uninvolved_periphrastic",
+    "popping_indirect_lexical",
+    "popping_indirect_periphrastic",
+    "popping_omission_lexical",
+    "popping_omission_periphrastic",
+    "popping_uninvolved_lexical",
+    "popping_uninvolved_periphrastic"
+  ],
+  "packageFingerprint": "38ae841e3189ee95d6c3106596e85bd869afc907af03de994702e6727fa99197"
 }
