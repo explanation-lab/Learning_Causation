@@ -1,12 +1,12 @@
 # Project status
 
-- Last updated December 3, 2026.
-- Current stage: adult pilot materials and internal review.
+- Last updated December 9, 2026.
+- The adult pilot is registered for 30 places and has passed sandbox testing in all 12 counterbalance conditions.
 - Project Lead: Mini Ma.
 - Project Backup: Karen Fang.
 - Member: Kyle Messenger.
 - Faculty oversight: David Rose.
-- Experiment 1: [adult pilot version 2](code/experiments/experiment1/adult/version2/README.md) is available for internal review. The child study remains in development.
+- Experiment 1: [adult pilot version 2](code/experiments/experiment1/adult/version2/README.md) is in [Study Console setup](https://explanation-lab-studies.web.app/?view=projects&project=LEARNING-CAUSATION-E5JE&study=LEARNING-CAUSATION-ADULT-PILOT-1-WRAF&section=setup). The Prolific completion URL and the final recruitment launch are pending. The child study remains in development.
 
 ## Current work and next steps
 
